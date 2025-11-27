@@ -1,0 +1,57 @@
+KUBERNETES
+LIVENESS, READINESS AND STARTUP PROBES
+In Kubernetes, probes are mechanisms used to check the health of a container and determine its operational status. Probes ensure that containers are running as expected and help Kubernetes take corrective actions if something goes wrong.
+Kubernetes has various types of probes:
+Liveness Probe
+
+Determines if a container is alive (i.e., still running and responding).
+
+If the liveness probe fails, Kubernetes restarts the container.
+
+Readiness Probe
+
+Checks if a container is ready to serve requests.
+
+If the readiness probe fails, the container is removed from the Service's endpoints until it becomes ready.
+
+Startup Probe
+
+Used to check if a container has successfully started.
+
+This is useful for applications with long startup times. Kubernetes waits for the startup probe to succeed before running other probes.
+Here are the hands on examples on these probes that show how they work and also test them using different container images
+
+1 Liveness Probe:
+This Yaml file specifies a pod that uses the “busybox” image to deploy a container. The liveness probe here checks the file /tmp/healthy if it’s available the probe succeeds but if it’s missing the probe fails.
+The args create a file at startup that the probe checks, then deletes it after 30 seconds,this simulates a real-world scenario where an application becomes unresponsive or unhealthy and needs to be restarted.
+Create the pod using the above YAML file
+Pod is successfully created and it is in ‘Ready’ state and has 0 restarts
+Also, the pod events show normal functioning of the pod initially
+After a few moments it is observed that the pod has 1 restart
+liveness probe is failed and the container will be restarted
+After the restart pod works normally again
+Thus, we successfully tested the liveness probe using the ‘busybox’ container image
+
+2 Readiness Probe:
+Write a yaml file to create a deployment that uses ‘httpd’ image.
+Now, as we know httpd listens on port 80. To test the readiness probe here port number 8080 is mentioned to be checked.
+Create deployment using the defined YAML file
+Deployment ‘mydep’ is created but it does not show ready state yet
+When we check the pod it is not ready either
+In the pod events, it is observed that the ‘readiness probe’ has failed
+Let’s edit the deployment to recover this failure
+Replace port 8080 with 80 from both ‘containerPort’ and ‘readinessProbe: tcpSocket: port’ fields
+The deployment is now ready
+The pod now shows ready state too
+The pod events also display the normal working of the pod
+Thus, the Readiness probe is successfully tested using the ‘httpd’ container image successfully
+
+3 Startup Probe:
+This YAML file tests the startup probe by delaying the initialization of the container using sleep 30 and configuring the probe to verify the application's readiness on port 80
+Create the deployment using the above YAML file
+Deployment is created but the pod is not in the ready state yet
+Upon checking the pod it’s seen that the container also has a non-ready state
+In the pod events we can observe that the startup probe is failed
+This is due to the delay in the initialization of the container
+After few seconds, we can observe that the pod container now displays as ‘ready’
+Thus, the startup probe is successfully tested using the nginx container image
