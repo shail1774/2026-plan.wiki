@@ -4,6 +4,10 @@ Control Plane (Configuration)k8s App Service/TransportServer --> k8s Ingress Con
 
 Data Plane (Client Request)Client --> Infoblox DNS --> F5 BIG-IP --> k8s Ingress Controller --> k8s App Service --> k8s App Pod
 
+<img width="1024" height="1024" alt="image" src="https://github.com/user-attachments/assets/5f278050-b051-4dd5-bd63-2777be9cd7f7" />
+
+
+
 2. Detailed Flow Breakdown
 A. Configuration/Control Plane Flow
 This process occurs once when an application is deployed or updated, ensuring the network components are aware of the new service.
