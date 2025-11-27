@@ -8,10 +8,9 @@ You can use kubectl ingress-nginx to:
 
 The three commands that you should try are:
 
-● kubectl ingress-nginx lint, which checks the nginx.conf.
-● kubectl ingress-nginx backend, to inspect the backend (similar to kubectl
-describe ingress <ingress-name>).
-● kubectl ingress-nginx logs, to check the logs.
+* ● kubectl ingress-nginx lint, which checks the nginx.conf.
+* ● kubectl ingress-nginx backend, to inspect the backend (similar to kubectl describe ingress <ingress-name>).
+* ● kubectl ingress-nginx logs, to check the logs.
 
 Please notice that you might need to specify the correct namespace for your Ingress
 controller with --namespace <name>.
