@@ -47,5 +47,10 @@ Adds an annotation owner=shailesh to the Pod.
 - Use kubectl get <resource> -o yaml before and after patching to verify changes.
 - For complex updates, JSON Patch (--type=json) is often clearer.
 
+# Change replicas to 5
+kubectl patch deployment nginx-deployment -p '{"spec":{"replicas":5}}'
+
+# Add a label
+kubectl patch pod basic-pod -p '{"metadata":{"labels":{"env":"dev"}}}'
 
 
