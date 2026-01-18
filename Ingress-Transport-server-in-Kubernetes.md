@@ -1,6 +1,7 @@
 In F5 BIG-IP with Kubernetes (via F5 CIS), a TransportServer is a Custom Resource Definition (CRD) that configures a non-HTTP virtual server on BIG-IP for Layer 4 TCP/UDP traffic termination and load balancing to Kubernetes services.​
 
-TransportServer Role
+### TransportServer Role
+
 The TransportServer CR exposes L4 traffic configuration for a BIG-IP virtual server address, handling protocols like TCP, UDP, or custom services without L7 (HTTP) processing. F5 CIS watches these CRs and programs BIG-IP LTM objects—virtual servers, pools, and pool members—pointing to Kubernetes NodePorts, ClusterIPs, or PodIPs.​
 
 Traffic Flow
@@ -12,7 +13,7 @@ Use Case: Ideal for non-HTTP apps (databases, streaming) or when bypassing Ingre
 
 This integrates with your stack: Infoblox→BIG-IP DNS→TransportServer VIP→k8s Ingress/Service→Pod, managed dynamically by CIS.
 
-#################
+
 F5 BIG-IP performs health checks on TransportServer pool members by sending probes from the BIG-IP device to the configured endpoints (Kubernetes NodePorts, ClusterIPs, or Pod IPs) at regular intervals, marking members up/down based on success/failure thresholds to control traffic load balancing.​
 
 Configuration
@@ -68,40 +69,41 @@ Addressing these areas usually resolves failure to mark unhealthy pool members i
 
 Monitor TransportServer Status
 bash
-# Watch TransportServer status and events
+### # Watch TransportServer status and events
 kubectl get transportserver -n <namespace> -w
 kubectl describe transportserver <name> -n <namespace>
 
-# Check status conditions (Ready, VirtualServer status)
+### # Check status conditions (Ready, VirtualServer status)
 kubectl get ts <name> -n <namespace> -o yaml | grep -A10 status:
 Check F5 CIS Controller Logs
 bash
-# Get CIS pod logs (controller managing TransportServer sync)
+### # Get CIS pod logs (controller managing TransportServer sync)
 kubectl logs -n f5-ingress -l app.kubernetes.io/name=f5-cis -f
 
-# Specific CIS pod if multiple
+### # Specific CIS pod if multiple
 kubectl get pods -n f5-ingress -l app.kubernetes.io/name=f5-cis
 kubectl logs <cis-pod-name> -n f5-ingress -c f5-cis | grep <transportserver-name>
 Verify Pool Members & Endpoints
 bash
-# Check associated Service endpoints (pool members)
+### # Check associated Service endpoints (pool members)
 kubectl get endpoints <service-name> -n <namespace> -o yaml
 
-# Watch endpoint changes
+### # Watch endpoint changes
 kubectl get endpoints <service-name> -n <namespace> -w
 Events & Troubleshooting
 bash
-# All events for TransportServer
+### # All events for TransportServer
 kubectl get events -n <namespace> --field-selector involvedObject.kind=TransportServer
 
-# CIS controller events
+### # CIS controller events
 kubectl get events -n f5-ingress --field-selector involvedObject.kind=Pod
 
-# Debug with verbose describe
+### # Debug with verbose describe
 kubectl describe transportserver <name> -n <namespace> | grep -A20 -B5 "Status\|Events\|Conditions"
 Continuous Monitoring Script
 bash
-# One-liner to monitor TS + endpoints + CIS logs
+### # One-liner to monitor TS + endpoints + CIS logs
+
 watch -n 2 'kubectl get ts,pods,endpoints -n <namespace> && kubectl get ts <name> -n <namespace> -o jsonpath="{.status.conditions[*].type}"'
 Replace <namespace>, <name>, <service-name> with your values. CIS logs show reconciliation failures; endpoint changes trigger pool member updates
 
