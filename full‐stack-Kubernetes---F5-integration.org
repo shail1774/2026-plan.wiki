@@ -1,0 +1,69 @@
+** Component Roles and Connections
+
+Pod: A single instance of your application running in Kubernetes.
+
+Endpoints: A Kubernetes resource that holds the actual IP addresses of the running Pods for a given Service.
+
+Service: A stable, abstract way to expose a set of Pods, providing them a consistent IP and DNS name. It selects Pods based on labels.
+
+Ingress / TransportServer: The API objects that define the rules for external access to services (HTTP/HTTPS for Ingress, L4 for TransportServer). They are used by the Ingress Controller to configure traffic management.
+
+F5 CIS (Container Ingress Services) Controller / Ingress Controller: Deployed within the Kubernetes cluster, this component watches the Kubernetes API for changes to specific resources (Ingress, Services, Endpoints, CRDs) and automatically configures the external F5 BIG-IP device.
+
+F5 BIG-IP: The external, high-performance hardware or software load balancer that sits at the edge of the network. It receives external traffic, applies advanced services (security, SSL offload, load balancing), and forwards it to the Kubernetes nodes.
+
+cert-manager: An in-cluster service that automatically provisions and manages TLS certificates from sources like Let's Encrypt, storing them as Kubernetes secrets for use by the Ingress Controller.
+
+ExternalDNS: An in-cluster service that watches for Ingress or CRD resources and creates corresponding DNS A/CNAME records in an external DNS provider (like F5 BIG-IP DNS, AWS Route 53, etc.). 
+
+** Request and Configuration Flow
+
+Configuration Flow (Automation)
+Deployment: A developer deploys application Pods, a Service, and an Ingress/TransportServer resource (and potentially cert-manager Issuer/Certificate resources and ExternalDNS annotations) to the Kubernetes API server using kubectl.
+
+F5 CIS Detection: The F5 CIS controller, running inside the cluster, continuously watches the Kubernetes API for these new or modified resources.
+
+BIG-IP Configuration: When a relevant change is detected, CIS translates the desired state into a configuration (often using the F5 AS3 API) and pushes it to the external F5 BIG-IP device. This creates necessary virtual servers, pools, and monitors on the BIG-IP.
+
+DNS Automation: ExternalDNS detects the new Ingress/CRD's assigned IP (often from the BIG-IP) and creates a corresponding DNS record with the external DNS provider.
+
+Certificate Automation: Cert-manager detects certificate requests, interacts with an Issuer (e.g., Let's Encrypt) to validate ownership (often via a DNS-01 challenge using ExternalDNS), obtains the certificate, and stores it as a Kubernetes Secret. The F5 CIS controller then configures the BIG-IP to use this secret for SSL offload. 
+
+** Request Flow (Traffic)
+DNS Lookup: An external client performs a DNS lookup for the application's domain name (e.g., app.example.com). The DNS server (managed by ExternalDNS) returns the Virtual IP (VIP) address of the F5 BIG-IP.
+
+BIG-IP Ingress: The client sends an HTTP/HTTPS request to the BIG-IP's VIP. The BIG-IP performs L4/L7 load balancing, SSL offload, and security checks based on the configuration pushed by CIS.
+
+Traffic Routing: The BIG-IP forwards the traffic to a node IP and port in the Kubernetes cluster. The F5 CIS controller ensures the BIG-IP's pool members (the Kubernetes nodes) are kept up-to-date and healthy.
+
+Service Proxying: The traffic on the node is handled by the Kubernetes networking layer (e.g., kube-proxy or CNI, depending on the configuration mode like NodePort or ClusterIP) which routes it to a specific Pod's IP address, as defined by the Service and Endpoints resources.
+
+Application Response: The Pod processes the request and sends the response back through the same network path to the client. 
+
+** Object Connectivity and Roles
+
+F5 BIG-IP: Acts as the external full-proxy load balancer and security gateway at the edge of the cluster.
+
+F5 CIS (Container Ingress Services): A controller inside Kubernetes that watches the API for resources like Ingress or TransportServer and automatically configures the BIG-IP with pool members and routing rules.
+
+Ingress Controller (e.g., NGINX): Handles Layer 7 HTTP/HTTPS routing within the cluster. In an "IngressLink" setup, the BIG-IP sends traffic directly to these controllers.
+
+TransportServer: An NGINX Ingress Controller CRD used specifically for Layer 4 (TCP/UDP) traffic and TLS passthrough, allowing more control over non-HTTP protocols.
+
+Cert-Manager: Automatically requests and manages TLS certificates (e.g., from Let's Encrypt) and provides them to the Ingress Controller as Secrets for SSL termination.
+
+External DNS: Watches Kubernetes resources and automatically updates external DNS providers (like F5 BIG-IP DNS) with the public IP assigned to your Ingress/VirtualServer.
+
+Ingress / Service / Endpoints / Pod:
+
+Ingress: The L7 rule definition.
+
+Service: The logical abstraction for a set of pods.
+
+Endpoints: The dynamic list of actual IP addresses for running pods, which CIS and Ingress Controllers use to route traffic.
+
+Pod: The final destination where the application runs. 
+
+
+<img width="660" height="374" alt="image" src="https://github.com/user-attachments/assets/9139c302-20f5-46ac-8eaa-ee612cd5c201" />
+
