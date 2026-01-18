@@ -1,4 +1,4 @@
-What is an ingress controller
+## What is an ingress controller
 
 An ingress controller is usually a load balancer for routing external traffic to your
 Kubernetes cluster. It abstracts the complexity of the network traffic to your
@@ -6,13 +6,13 @@ Kubernetes cluster and redirect the requests to the proper services.
 
 It is a bridge between the requests coming to your applications and the specific server to which that request belongs to
 
-Service: Expose an application running in your cluster behind a single outward facing endpoint, even when the workload is split across multiple backends.
+## Service: Expose an application running in your cluster behind a single outward facing endpoint, even when the workload is split across multiple backends.
 
-Ingress: Exposes HTTP and HTTPS routes from outside the cluster to services within the cluster. Traffic routing is controlled by rules defined on the Ingress resource.
+## Ingress: Exposes HTTP and HTTPS routes from outside the cluster to services within the cluster. Traffic routing is controlled by rules defined on the Ingress resource.
 
-Ingress Controllers: In order for an Ingress to work in your cluster, there must be an ingress controller running. You need to select at least one ingress controller and make sure it is set up in your cluster. 
+## Ingress Controllers: In order for an Ingress to work in your cluster, there must be an ingress controller running. You need to select at least one ingress controller and make sure it is set up in your cluster. 
 
-kubernetes yaml file for 2 pods and 1 namespace
+### kubernetes yaml file for 2 pods and 1 namespace
 
 kind: Namespace
 apiVersion: v1
@@ -52,7 +52,7 @@ Give it an apply by running the apply command
 $> kubectl apply -f kay.yaml
 # kubectl get pods -n k4y
 
-Deploy the services
+### Deploy the services
 
 In our case then we will have 2 services, one for each pod, our yaml will look like the one below
 
@@ -82,7 +82,7 @@ spec:
   selector:
     app: pod2
 
-Ingress YAML definition
+### Ingress YAML definition
 
  The ingress definition will have some key things that is important to
 mention:
