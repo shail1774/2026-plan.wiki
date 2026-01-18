@@ -1,0 +1,141 @@
+KEDA (Kubernetes Event-driven Autoscaler) is a lightweight, open-source component that extends Kubernetes' native Horizontal Pod Autoscaler (HPA) to enable scaling based on external events and metrics, including the ability to scale to zero pods. 
+
+Use of KEDA in Kubernetes
+KEDA is primarily used for optimizing resource utilization and managing variable, event-driven workloads more efficiently than the default HPA, which mainly relies on CPU and memory metrics. 
+
+Key uses include:
+
+Cost Optimization: KEDA can scale applications down to zero replicas when no events are occurring, saving compute costs during idle periods.
+Event-Driven Architectures: It is ideal for microservices that process messages from queues (like Kafka or RabbitMQ) or events from streams (like AWS SQS, 
+
+Azure Event Hubs, GCP Pub/Sub), scaling consumers based on backlog size.
+Handling Bursty Workloads: It ensures applications can handle sudden spikes in demand by rapidly scaling up based on real-time triggers, and then scaling back down when the load subsides.
+
+Diverse Metric Sources: KEDA supports over 70 built-in "scalers" for a wide variety of platforms, databases, and monitoring systems (e.g., Prometheus, MySQL, Redis, cron schedules), offering great flexibility beyond standard metrics.
+
+Scaling Various Workloads: It can autoscale not only Deployments and StatefulSets but also Kubernetes Jobs, making it suitable for batch processing tasks. 
+
+How KEDA Works
+
+KEDA integrates seamlessly with existing Kubernetes components and introduces its own Custom Resource Definitions (CRDs) to manage the scaling process. 
+
+User Configuration: A user defines a ScaledObject or ScaledJob CRD in Kubernetes. This manifest specifies the target workload to scale, the minimum and maximum replica counts, the event source (e.g., a Kafka topic), and the threshold for scaling.
+
+Event Monitoring: KEDA's components, specifically the "scalers," continuously monitor the external event sources specified in the ScaledObject.
+
+Metrics Exposure: The scaler fetches metrics (e.g., queue length) and the KEDA metrics adapter exposes these as custom metrics to the Kubernetes API server.
+
+HPA Interaction: The Kubernetes HPA (Horizontal Pod Autoscaler) consumes these custom metrics. KEDA dynamically creates and manages an HPA object for each ScaledObject.
+
+Scaling Decision: Based on the metrics and the rules defined in the ScaledObject, the HPA determines whether to scale the workload in or out.
+
+Scale to Zero: When the event source is idle (e.g., an empty message queue), KEDA scales the workload down to zero replicas, then scales it back to one when new events arrive, at which point the HPA takes over for further scaling. 
+
+
+How to Deploy KEDA
+
+The recommended way to deploy KEDA is using Helm, the Kubernetes package manager. 
+
+Deployment Steps using Helm:
+
+Add the KEDA Helm repository:
+
+helm repo add kedacore https://kedacore.github.io/charts
+
+Update your Helm repositories
+
+helm repo update
+
+Install KEDA in a dedicated namespace
+
+helm install keda kedacore/keda --namespace keda --create-namespace
+
+Verify the installation: Check that the KEDA operator and metrics API server pods are running in the keda namespace:
+
+kubectl get pods -n keda
+
+
+Configuring Autoscaling with ScaledObject
+
+A ScaledObject is used to scale workloads that run continuously, like web applications or APIs [1]. KEDA monitors the specified event source and adjusts the replica count of the target deployment between a defined minimum and maximum. 
+
+Here is a typical configuration example, which scales a deployment based on the length of a RabbitMQ queue:
+
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: rabbitmq-scaledobject
+  namespace: default
+spec:
+  # The deployment KEDA will scale
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: my-app-deployment
+  # Minimum and maximum number of replicas
+  minReplicaCount: 0  # KEDA can scale down to zero when no events are present [1]
+  maxReplicaCount: 10
+  # Cooldown period (in seconds) after the last event before scaling down
+  cooldownPeriod: 30
+  # Triggers define the metric source KEDA uses for scaling decisions
+  triggers:
+    - type: rabbitmq
+      metadata:
+        # Authentication details for the RabbitMQ broker
+        host: RabbitMQHost
+        queueName: my-app-queue
+        # The target value for the metric (e.g., scale out if queue length > 50)
+        queueLength: "50"
+        # The number of pods that share the queueLength value
+        # KEDA will divide queueLength by pendingPods to determine how many pods are needed
+        pendingPods: "5"
+
+
+Configuring Autoscaling with ScaledJob
+
+A ScaledJob is designed for jobs that process a finite number of items and complete [1]. KEDA monitors the event source, and when there are events to process, it creates a Kubernetes Job resource to handle them. 
+
+Here is a typical configuration example, which triggers a job based on messages arriving in an Azure Service Bus queue:
+
+apiVersion: keda.sh/v1alpha1
+kind: ScaledJob
+metadata:
+  name: azure-servicebus-scaledjob
+  namespace: default
+spec:
+  # The template for the Kubernetes Job KEDA will create
+  jobTargetRef:
+    parallelism: 1        # Number of pods per job
+    completions: 1        # Number of pods that must complete successfully
+    template:
+      spec:
+        containers:
+        - name: processor-app
+          image: my-job-processor-image:latest
+        restartPolicy: OnFailure
+  # Max number of jobs that can be running simultaneously
+  maxReplicaCount: 5
+  # Polling interval for checking the trigger metrics
+  pollingInterval: 30
+  # Triggers define the event source
+  triggers:
+    - type: azure-servicebus
+      metadata:
+        # Authentication using a Secret
+        connectionFromEnv: "SERVICEBUS_CONNECTION_STRING"
+        queueName: "processing-queue"
+        # Scale when there is at least 1 message in the queue
+        targetPendingMessages: "1"
+
+
+Key Steps to Deployment
+
+Install KEDA: Ensure KEDA is installed in your cluster (usually via Helm) [1]. You can find detailed installation instructions in the KEDA documentation.
+
+Define Authentication: Store necessary credentials for your event source (e.g., database connection strings, cloud service keys) in Kubernetes Secret resources [1].
+
+Apply Resources: Use kubectl apply -f your-scaledobject.yaml or kubectl apply -f your-scaledjob.yaml to deploy the configuration to your cluster.
+
+Monitor: KEDA will automatically create a horizontal/vertical pod autoscaler (HPA/VPA) based on the metrics from your specified trigger [1]. 
+
+More info - https://medium.com/@livewyer/getting-started-with-autoscaling-in-kubernetes-with-keda-210386e45488
