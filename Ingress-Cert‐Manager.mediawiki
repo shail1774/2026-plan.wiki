@@ -1,0 +1,143 @@
+cert-manager is a native Kubernetes certificate management controller that automates the issuance, renewal, and consumption of TLS certificates within Kubernetes clusters. It simplifies securing services by acting as a central authority for managing certificates from various issuers like Let's Encrypt, HashiCorp Vault, or private PKI
+
+
+How cert-manager Works
+
+cert-manager operates within the Kubernetes control plane using custom resource definitions (CRDs) and controllers to fulfill certificate requests [1, 2]. 
+
+Installation and Components: 
+You deploy cert-manager into your cluster, which installs its core components: a controller, a webhook, and a CA injector. 
+These components add CRDs to your cluster for managing issuers, certificates, and certificate requests.
+
+Defining Issuers: 
+You configure an Issuer (namespace-scoped) or a ClusterIssuer (cluster-scoped). This resource tells cert-manager who to ask for a certificate and how to validate the request.
+
+Creating a Certificate Resource: 
+You define a Certificate resource, specifying the desired domain names, the secret name where the certificate should be stored, and the issuer to use.
+
+Request and Validation: 
+The cert-manager controller watches for Certificate resources. When it finds one, it creates a CertificateRequest and initiates a challenge process with the external issuer.
+
+Challenge Resolution:
+
+HTTP01: cert-manager provisions a temporary Kubernetes Ingress resource to route traffic for a specific path to a solver pod, which serves the necessary validation token to the issuer (e.g., Let's Encrypt).
+
+DNS01: cert-manager creates a specific TXT record in your DNS provider's system with the validation token.
+
+Issuance and Storage: 
+Once the issuer validates the domain ownership, it provides the signed certificate. cert-manager then fetches this certificate and stores it in a standard Kubernetes Secret of type kubernetes.io/tls.
+
+Application Consumption: 
+Your Kubernetes workloads (like Ingress controllers, Pods, etc.) consume the certificate directly from this Secret to secure traffic.
+
+Automatic Renewal: 
+cert-manager automatically handles the renewal process before the certificate expires, ensuring continuous secure operation without manual intervention [2]. 
+
+
+Detailed YAML File
+
+Below is an example of the YAML resources needed to configure a ClusterIssuer using Let's Encrypt's staging environment (for testing) and a Certificate to request a TLS certificate for a service. 
+
+1. ClusterIssuer (Staging Environment)
+This defines who cert-manager asks for certificates and how to validate domain ownership (using HTTP01 here). 
+
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt-staging
+spec:
+  acme:
+    # The ACME server URL for Let's Encrypt staging environment.
+    # Use 'https://acme-v02.api.letsencrypt.org' for production.
+    server: https://acme-staging-v02.api.letsencrypt.org
+    # An email address to register with the ACME server for notifications.
+    email: user@example.com
+    # A Secret to store the ACME account private key.
+    privateKeySecretRef:
+      name: letsencrypt-staging-account-key
+    # Enable the HTTP-01 challenge handler.
+    solvers:
+    - http01:
+        # The ingress controller to use for solving challenges.
+        # This assumes you have an ingress controller like Nginx installed.
+        ingress:
+          class: nginx
+
+server: The API endpoint for the certificate authority.
+
+email: The contact email for expiration notices and account registration.
+
+privateKeySecretRef: A reference to a secret where cert-manager will store the ACME account key.
+
+solvers: Defines the mechanism for proving you own the domain. The http01 solver automates this using your existing Nginx Ingress controller [1]. 
+
+2. Certificate
+
+This defines the certificate you want to issue. 
+
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: my-service-tls
+  namespace: default # The namespace where the resulting Secret will be stored
+spec:
+  # The secret name where the certificate and private key will be stored.
+  # This Secret is automatically created and updated by cert-manager.
+  secretName: my-service-tls-secret
+  # The common name (CN) of the certificate.
+  commonName: "myapp.example.com"
+  # The list of domain names the certificate is valid for (SANs).
+  dnsNames:
+  - "myapp.example.com"
+  - "www.myapp.example.com"
+  # The issuer to use for obtaining the certificate.
+  # Use 'issuerRef' for namespace-scoped Issuers.
+  issuerRef:
+    name: letsencrypt-staging
+    # Must specify kind: ClusterIssuer when referencing a ClusterIssuer.
+    kind: ClusterIssuer
+
+secretName: The name of the Kubernetes Secret that will contain your issued certificate (tls.crt), private key (tls.key), and CA bundle (ca.crt). Your applications should mount or reference this secret.
+
+dnsNames: The Subject Alternative Names (SANs) for which the certificate will be valid.
+
+issuerRef: A reference to the ClusterIssuer defined above, linking the certificate request to the correct certificate authority and validation method [1]. 
+
+
+The key parameters you need in your application's YAML are annotations in the metadata section of a Kubernetes Ingress resource, which tell cert-manager to provision a certificate for your domain. 
+
+The Ingress Resource with Annotations
+The primary way to use cert-manager with an application is by adding specific annotations to the Ingress resource. This is usually the easiest and most common method. 
+
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: example-ingress
+  annotations:
+    # 1. Tells cert-manager to use this specific issuer
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    # 2. Automatically provisions a TLS certificate
+    kubernetes.io/ingress.class: "nginx"
+spec:
+  # 3. Reference the secret name where the certificate will be stored
+  tls:
+  - hosts:
+    - "myapp.example.com"
+    secretName: "myapp-tls-cert"
+  rules:
+  - host: "myapp.example.com"
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: myapp-service
+            port:
+              number: 80
+
+cert-manager.io/cluster-issuer: Specifies the Issuer (or ClusterIssuer) that will process the certificate request [1].
+
+secretName: The name of the Kubernetes Secret where the generated certificate and key will be stored. Your application's Deployment or Ingress controller will use this secret for secure connections (HTTPS) [1]. 
+
+
