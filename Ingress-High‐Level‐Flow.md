@@ -1,8 +1,10 @@
 
-The high-level flow is: user → public DNS and Infoblox → F5 BIG‑IP DNS/GTM → BIG‑IP LTM “transport/virtual server” → k8s Ingress → Service → Pod
+### The high-level flow is: user → public DNS and Infoblox → F5 BIG‑IP DNS/GTM → BIG‑IP LTM “transport/virtual server” → k8s Ingress → Service → Pod
 
-End-to-end flow: Client to Kubernetes Pod via F5 BIG-IP, DNS, and Ingress
-DNS resolution path
+### End-to-end flow: Client to Kubernetes Pod via F5 BIG-IP, DNS, and Ingress
+
+## DNS resolution path
+
 The client enters a URL such as app.example.com in the browser.
 
 The client’s resolver queries the public/external DNS hierarchy, which ultimately reaches your Infoblox authoritative DNS for example.com (or for a delegated sub‑zone such as k8s.example.com).​
@@ -21,6 +23,7 @@ BIG‑IP DNS responds with the chosen virtual server IP (VIP) to the client reso
 The client now opens TCP/UDP (typically HTTP/HTTPS) to the BIG‑IP LTM VIP (transport server). BIG‑IP LTM performs L4/L7 load balancing to upstream targets based on its virtual server configuration.​
 
 F5 CIS + ExternalDNS + Infoblox
+
 Inside Kubernetes:
 
 F5 CIS watches Kubernetes objects (Ingress, Services, ConfigMaps/CRDs) and programs the BIG‑IP LTM virtual servers and pools that represent your k8s applications.​
@@ -32,6 +35,7 @@ For Infoblox integration, F5 IPAM Controller (FIC) integrates with Infoblox to a
 Alternatively or additionally, Kubernetes external-dns (the CNCF project) can be configured with the Infoblox provider to dynamically create/update app.example.com records directly in Infoblox from Ingress/Service resources.​
 
 BIG‑IP → k8s Ingress → Service → Pod
+
 Once traffic hits BIG‑IP LTM (transport server):
 
 BIG‑IP LTM VIP is configured (by CIS) with a pool of upstream endpoints:
