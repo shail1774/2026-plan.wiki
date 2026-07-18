@@ -1,0 +1,433 @@
+
+Python with ODBC (Open Database Connectivity)
+
+ODBC (Open Database Connectivity) is a standard API that allows Python to connect to different databases using ODBC drivers.
+
+With ODBC, the same Python code can connect to:
+
+Microsoft SQL Server
+MySQL (with ODBC driver)
+PostgreSQL (with ODBC driver)
+Oracle
+SQLite (through appropriate drivers)
+
+The most commonly used Python package is pyodbc.
+
+Architecture
+Python Program
+      │
+      ▼
+   pyodbc Library
+      │
+      ▼
+ ODBC Driver
+      │
+      ▼
+Database (SQL Server/MySQL/Oracle)
+Step 1: Install pyodbc
+pip install pyodbc
+Step 2: Import Library
+import pyodbc
+Step 3: Connection String
+SQL Server Example
+import pyodbc
+
+conn = pyodbc.connect(
+    "DRIVER={ODBC Driver 17 for SQL Server};"
+    "SERVER=localhost;"
+    "DATABASE=EmployeeDB;"
+    "UID=sa;"
+    "PWD=Password123;"
+)
+
+print("Connected Successfully")
+Explanation
+Parameter	Meaning
+DRIVER	ODBC driver installed on the machine
+SERVER	SQL Server name or IP address
+DATABASE	Database name
+UID	Username
+PWD	Password
+Step 4: Create Cursor
+
+A cursor is used to execute SQL statements.
+
+cursor = conn.cursor()
+Step 5: Execute Query
+cursor.execute("SELECT * FROM Employees")
+Step 6: Fetch Data
+Fetch All Rows
+rows = cursor.fetchall()
+
+for row in rows:
+    print(row)
+
+Example output:
+
+(1, 'Rahul', 'IT', 50000)
+(2, 'Amit', 'HR', 45000)
+(3, 'Neha', 'Finance', 70000)
+Fetch One Row
+row = cursor.fetchone()
+
+print(row)
+Fetch Limited Rows
+rows = cursor.fetchmany(2)
+
+print(rows)
+Complete Example
+
+Suppose the SQL Server table is:
+
+Employees
+
+EmpID   Name    Department    Salary
+-------------------------------------
+1       Rahul   IT            50000
+2       Amit    HR            45000
+3       Neha    Finance       70000
+
+Python code:
+
+import pyodbc
+
+conn = pyodbc.connect(
+    "DRIVER={ODBC Driver 17 for SQL Server};"
+    "SERVER=localhost;"
+    "DATABASE=EmployeeDB;"
+    "UID=sa;"
+    "PWD=Password123;"
+)
+
+cursor = conn.cursor()
+
+cursor.execute("SELECT * FROM Employees")
+
+rows = cursor.fetchall()
+
+for row in rows:
+    print("ID:", row.EmpID)
+    print("Name:", row.Name)
+    print("Department:", row.Department)
+    print("Salary:", row.Salary)
+    print("----------------")
+
+cursor.close()
+conn.close()
+
+Output:
+
+ID: 1
+Name: Rahul
+Department: IT
+Salary: 50000
+----------------
+ID: 2
+Name: Amit
+Department: HR
+Salary: 45000
+----------------
+ID: 3
+Name: Neha
+Department: Finance
+Salary: 70000
+----------------
+Execute Query with WHERE Condition
+emp_id = 2
+
+cursor.execute(
+    "SELECT * FROM Employees WHERE EmpID = ?",
+    emp_id
+)
+
+row = cursor.fetchone()
+
+print(row)
+
+The ? placeholder creates a parameterized query, which helps prevent SQL injection attacks.
+
+Insert Data
+cursor.execute(
+    """
+    INSERT INTO Employees(Name, Department, Salary)
+    VALUES (?, ?, ?)
+    """,
+    "Priya",
+    "IT",
+    65000
+)
+
+conn.commit()
+Update Data
+cursor.execute(
+    """
+    UPDATE Employees
+    SET Salary = ?
+    WHERE EmpID = ?
+    """,
+    80000,
+    2
+)
+
+conn.commit()
+Delete Data
+cursor.execute(
+    "DELETE FROM Employees WHERE EmpID = ?",
+    3
+)
+
+conn.commit()
+Convert Database Data to a Pandas DataFrame
+
+This is very common in Data Science and ETL.
+
+import pandas as pd
+import pyodbc
+
+conn = pyodbc.connect(
+    "DRIVER={ODBC Driver 17 for SQL Server};"
+    "SERVER=localhost;"
+    "DATABASE=EmployeeDB;"
+    "UID=sa;"
+    "PWD=Password123;"
+)
+
+query = """
+SELECT *
+FROM Employees
+"""
+
+df = pd.read_sql(query, conn)
+
+print(df)
+
+conn.close()
+
+Example output:
+
+   EmpID   Name Department  Salary
+0      1  Rahul         IT   50000
+1      2   Amit         HR   45000
+2      3   Neha    Finance   70000
+
+Now you can use Pandas operations:
+
+print(df.head())               # First 5 rows
+print(df.describe())           # Summary statistics
+print(df["Salary"].mean())     # Average salary
+high_salary = df[df["Salary"] > 50000]
+print(high_salary)
+Best Practices
+Use try...except to handle connection or query errors.
+Always close the cursor and connection (or use a context manager).
+Use parameterized queries (?) instead of building SQL with string concatenation.
+Call conn.commit() after INSERT, UPDATE, or DELETE.
+Store database credentials securely (for example, in environment variables or a configuration file), not directly in source code.
+Common Interview Questions
+What is ODBC?
+A standard interface that allows applications to connect to different database systems through ODBC drivers.
+What is pyodbc?
+A Python library that provides ODBC connectivity to databases.
+What is a cursor?
+An object used to execute SQL statements and retrieve results.
+What is the difference between fetchone(), fetchmany(), and fetchall()?
+fetchone() returns a single row.
+fetchmany(n) returns the next n rows.
+fetchall() returns all remaining rows.
+Why should you use parameterized queries?
+They improve security by preventing SQL injection and handle parameter formatting correctly.
+
+This pattern—connecting with pyodbc, querying data, and loading it into a Pandas DataFrame—is widely used in ETL pipelines, reporting applications, and data science workflows.
+
+####################################
+A very common real-world use case is:
+
+Read an input (from a script, file, or API) → extract an ID → query the SQL database using that ID → fetch additional details → process the result.
+
+Let's use an Employee ID example.
+
+Scenario
+
+Suppose your Python script receives the following input:
+
+employee = {
+    "emp_id": 1002
+}
+
+Your SQL Server database has an Employees table:
+
+EmpID	Name	Department	Salary	Manager
+1001	Rahul	IT	65000	Suresh
+1002	Neha	Finance	75000	Anita
+1003	Amit	HR	50000	Raj
+
+Your task is:
+
+Read emp_id from the script.
+Connect to SQL Server.
+Find the employee.
+Fetch all employee details.
+Print the details.
+Python Code
+import pyodbc
+
+# Step 1: Value received from script
+employee = {
+    "emp_id": 1002
+}
+
+emp_id = employee["emp_id"]
+
+# Step 2: Connect to SQL Server
+conn = pyodbc.connect(
+    "DRIVER={ODBC Driver 17 for SQL Server};"
+    "SERVER=localhost;"
+    "DATABASE=EmployeeDB;"
+    "UID=sa;"
+    "PWD=Password123;"
+)
+
+cursor = conn.cursor()
+
+# Step 3: Execute query
+query = """
+SELECT Name,
+       Department,
+       Salary,
+       Manager
+FROM Employees
+WHERE EmpID = ?
+"""
+
+cursor.execute(query, emp_id)
+
+# Step 4: Fetch data
+row = cursor.fetchone()
+
+# Step 5: Check result
+if row:
+    print("Employee Found")
+    print("Name:", row.Name)
+    print("Department:", row.Department)
+    print("Salary:", row.Salary)
+    print("Manager:", row.Manager)
+else:
+    print("Employee Not Found")
+
+cursor.close()
+conn.close()
+Output
+Employee Found
+
+Name: Neha
+Department: Finance
+Salary: 75000
+Manager: Anita
+More Practical Example (Server Inventory)
+
+Suppose your script discovers a server name:
+
+server_name = "APP001"
+
+Your SQL table:
+
+ServerName	Owner	Environment	IPAddress	Location
+APP001	Team A	Production	10.10.1.20	Mumbai
+
+Python code:
+
+import pyodbc
+
+server_name = "APP001"
+
+conn = pyodbc.connect(connection_string)
+cursor = conn.cursor()
+
+sql = """
+SELECT Owner,
+       Environment,
+       IPAddress,
+       Location
+FROM ServerInventory
+WHERE ServerName = ?
+"""
+
+cursor.execute(sql, server_name)
+
+server = cursor.fetchone()
+
+if server:
+    print(f"Owner       : {server.Owner}")
+    print(f"Environment : {server.Environment}")
+    print(f"IP Address  : {server.IPAddress}")
+    print(f"Location    : {server.Location}")
+else:
+    print("Server not found")
+
+cursor.close()
+conn.close()
+
+Output:
+
+Owner       : Team A
+Environment : Production
+IP Address  : 10.10.1.20
+Location    : Mumbai
+Example Using Pandas
+
+If you prefer working with DataFrames:
+
+import pyodbc
+import pandas as pd
+
+emp_id = 1002
+
+conn = pyodbc.connect(connection_string)
+
+query = """
+SELECT *
+FROM Employees
+WHERE EmpID = ?
+"""
+
+df = pd.read_sql(query, conn, params=[emp_id])
+
+if not df.empty:
+    print(df)
+else:
+    print("No employee found")
+
+conn.close()
+
+Output:
+
+   EmpID  Name Department  Salary Manager
+0   1002  Neha   Finance   75000  Anita
+Real DevOps/SRE Example
+
+Imagine you are writing a monitoring script:
+
+Read a hostname from a log file.
+Check whether the hostname exists in the CMDB (SQL Server).
+Retrieve application owner and support team.
+Send an email or create an incident with those details.
+hostname = "WEB001"
+
+cursor.execute("""
+SELECT Application,
+       OwnerEmail,
+       SupportTeam
+FROM CMDB
+WHERE HostName = ?
+""", hostname)
+
+result = cursor.fetchone()
+
+if result:
+    print("Application :", result.Application)
+    print("Owner Email :", result.OwnerEmail)
+    print("Support Team:", result.SupportTeam)
+else:
+    print("Host not registered")
+
+This pattern is widely used in automation, DevOps, SRE, IT operations, and data engineering to enrich data collected by scripts with information stored in enterprise databases.
