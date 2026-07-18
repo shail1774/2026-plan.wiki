@@ -1,0 +1,391 @@
+The image lists the basic Python concepts that every beginner should learn. I'll explain each topic in simple language with examples.
+
+1. What are Variables?
+
+A variable is a container that stores data in memory.
+
+Think of it like a labeled box.
+
+Name Box  ---> "Shailesh"
+Age Box   ---> 43
+Salary Box ---> 50000
+Syntax
+variable_name = value
+Example
+name = "Shailesh"
+age = 43
+salary = 50000
+
+print(name)
+print(age)
+print(salary)
+
+Output
+
+Shailesh
+43
+50000
+
+Here,
+
+name stores a string
+age stores an integer
+salary stores an integer
+Variables can change
+city = "Mumbai"
+
+print(city)
+
+city = "Pune"
+
+print(city)
+
+Output
+
+Mumbai
+Pune
+
+The variable is updated.
+
+2. Naming Rules and Conventions
+
+Python has rules for variable names.
+
+✅ Rule 1: Start with a letter or underscore
+
+Correct
+
+name = "Rahul"
+_age = 25
+salary123 = 45000
+
+Wrong
+
+123name = "Rahul"
+
+Error
+
+SyntaxError
+Rule 2: Cannot contain spaces
+
+Wrong
+
+first name = "Shailesh"
+
+Correct
+
+first_name = "Shailesh"
+Rule 3: Special symbols are not allowed
+
+Wrong
+
+salary@ = 5000
+
+Correct
+
+salary = 5000
+Rule 4: Python keywords cannot be used
+
+Wrong
+
+if = 10
+class = "Python"
+
+These are reserved words.
+
+Naming Convention (PEP8)
+
+Use snake_case
+
+Good
+
+student_name
+total_marks
+employee_salary
+
+Bad
+
+StudentName
+TotalMarks
+EmployeeSalary
+3. Python Data Types
+
+Python stores different kinds of values.
+
+Data Type	Example
+int	10
+float	10.5
+str	"Hello"
+bool	True
+Integer
+
+Whole numbers
+
+age = 43
+
+print(age)
+
+Output
+
+43
+Float
+
+Decimal numbers
+
+height = 5.7
+
+print(height)
+
+Output
+
+5.7
+String
+
+Text inside quotes
+
+name = "Shailesh"
+
+print(name)
+
+Output
+
+Shailesh
+Boolean
+
+Only two values
+
+is_pass = True
+is_fail = False
+
+print(is_pass)
+print(is_fail)
+
+Output
+
+True
+False
+More Examples
+name = "Rahul"
+age = 24
+height = 5.8
+is_student = True
+
+print(name)
+print(age)
+print(height)
+print(is_student)
+
+Output
+
+Rahul
+24
+5.8
+True
+4. Dynamic Typing in Python
+
+Python is dynamically typed.
+
+This means you don't need to specify the data type.
+
+Example
+
+x = 10
+
+print(x)
+
+Later
+
+x = "Python"
+
+print(x)
+
+Later
+
+x = True
+
+print(x)
+
+Output
+
+10
+Python
+True
+
+The same variable stores different data types.
+
+Another example
+
+value = 100
+
+print(value)
+
+value = 99.99
+
+print(value)
+
+value = "Hello"
+
+print(value)
+
+Output
+
+100
+99.99
+Hello
+5. Type Checking using type()
+
+Use type() to know the data type of a variable.
+
+Example
+
+name = "Shailesh"
+age = 43
+height = 5.7
+status = True
+
+print(type(name))
+print(type(age))
+print(type(height))
+print(type(status))
+
+Output
+
+<class 'str'>
+<class 'int'>
+<class 'float'>
+<class 'bool'>
+
+Another example
+
+x = 100
+
+print(type(x))
+
+Output
+
+<class 'int'>
+6. Type Casting (Conversion)
+
+Sometimes we need to convert one data type into another.
+
+Integer to Float
+age = 43
+
+print(float(age))
+
+Output
+
+43.0
+Float to Integer
+price = 99.99
+
+print(int(price))
+
+Output
+
+99
+
+(decimal part removed)
+
+Integer to String
+num = 100
+
+text = str(num)
+
+print(text)
+print(type(text))
+
+Output
+
+100
+<class 'str'>
+String to Integer
+age = "43"
+
+print(int(age))
+
+Output
+
+43
+String to Float
+height = "5.7"
+
+print(float(height))
+
+Output
+
+5.7
+String to Boolean
+print(bool("Hello"))
+print(bool(""))
+
+Output
+
+True
+False
+
+An empty string ("") becomes False, while a non-empty string becomes True.
+
+Complete Example Program
+# Variables
+name = "Shailesh"
+age = 43
+height = 5.7
+is_employee = True
+
+# Display values
+print("Name:", name)
+print("Age:", age)
+print("Height:", height)
+print("Employee:", is_employee)
+
+# Type checking
+print(type(name))
+print(type(age))
+print(type(height))
+print(type(is_employee))
+
+# Type conversion
+age_str = str(age)
+height_int = int(height)
+
+print(age_str)
+print(height_int)
+
+# Dynamic typing
+x = 100
+print(type(x), x)
+
+x = "Python"
+print(type(x), x)
+
+x = False
+print(type(x), x)
+Output
+Name: Shailesh
+Age: 43
+Height: 5.7
+Employee: True
+
+<class 'str'>
+<class 'int'>
+<class 'float'>
+<class 'bool'>
+
+43
+5
+
+<class 'int'> 100
+<class 'str'> Python
+<class 'bool'> False
+Interview Questions
+What is a variable in Python?
+A variable is a named location used to store data.
+Is Python statically typed or dynamically typed?
+Python is dynamically typed.
+How do you check the type of a variable?
+Using type().
+What is type casting?
+Converting one data type to another using functions like int(), float(), str(), and bool().
+What are the basic Python data types?
+int, float, str, bool.
