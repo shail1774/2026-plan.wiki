@@ -1,0 +1,853 @@
+In REST APIs, POST, PUT, and PATCH are all used to send data to the server, but they have different purposes.
+
+Method	Purpose	Creates?	Updates?	Full or Partial?
+POST	Create a new resource	✅ Yes	Sometimes	Usually full data for a new resource
+PUT	Replace an existing resource	✅ Can create (if supported)	✅ Yes	Full replacement
+PATCH	Modify part of an existing resource	❌ No (typically)	✅ Yes	Partial update
+1. POST – Create a Resource
+
+Use POST when you want to create a new resource.
+
+Request
+
+POST /users
+Content-Type: application/json
+
+{
+  "name": "John",
+  "email": "john@example.com"
+}
+
+Response
+
+201 Created
+
+The server creates a new user and assigns an ID.
+
+2. PUT – Replace a Resource
+
+Use PUT when you want to replace the entire resource.
+
+Suppose the existing user is:
+
+{
+  "id": 1,
+  "name": "John",
+  "email": "john@example.com",
+  "age": 30
+}
+
+Request
+
+PUT /users/1
+
+{
+  "name": "John Smith",
+  "email": "johnsmith@example.com",
+  "age": 31
+}
+
+The server replaces the existing resource with the new one.
+
+If you omit a field, depending on the API design, it may be removed or reset.
+
+3. PATCH – Partial Update
+
+Use PATCH when you only want to update specific fields.
+
+Request
+
+PATCH /users/1
+
+{
+  "email": "newemail@example.com"
+}
+
+Result:
+
+{
+  "id": 1,
+  "name": "John",
+  "email": "newemail@example.com",
+  "age": 30
+}
+
+Only the email changes.
+
+Idempotency
+Method	Idempotent?
+POST	❌ No
+PUT	✅ Yes
+PATCH	Usually ❌ (can be idempotent depending on implementation)
+
+Example
+
+POST
+
+Calling twice:
+
+POST /orders
+
+may create:
+
+Order #101
+Order #102
+
+Two different orders are created.
+
+PUT
+
+Calling twice:
+
+PUT /users/1
+{
+  "name": "Alice"
+}
+
+The user remains:
+
+{
+  "id": 1,
+  "name": "Alice"
+}
+
+The final state is the same after repeated requests.
+
+Quick way to remember
+POST = Create something new.
+PUT = Replace the entire resource.
+PATCH = Update only the fields that changed.
+Real-world analogy
+
+Imagine a user profile:
+
+POST → Register a new user.
+PUT → Replace the whole profile with a new version.
+PATCH → Change just the phone number or email.
+
+This is why many APIs use:
+
+POST /users → Create a user
+GET /users/1 → Fetch a user
+PUT /users/1 → Replace user details
+PATCH /users/1 → Update only selected fields
+DELETE /users/1 → Delete the user
+
+
+############################################3
+The image lists topics for learning Python with APIs:
+
+API requests (requests module)
+JSON data parsing
+Error handling
+User input
+Clean output
+
+Here's a simple example that covers all five topics using the free JSONPlaceholder API.
+
+Example: Get User Details from an API
+import requests
+
+# User input
+user_id = input("Enter User ID (1-10): ")
+
+url = f"https://jsonplaceholder.typicode.com/users/{user_id}"
+
+try:
+    # API request
+    response = requests.get(url)
+
+    # Error handling
+    response.raise_for_status()
+
+    # JSON parsing
+    user = response.json()
+
+    # Clean output
+    print("\nUser Details")
+    print("-" * 30)
+    print(f"Name    : {user['name']}")
+    print(f"Email   : {user['email']}")
+    print(f"Phone   : {user['phone']}")
+    print(f"Website : {user['website']}")
+    print(f"City    : {user['address']['city']}")
+
+except requests.exceptions.HTTPError:
+    print("User not found.")
+except requests.exceptions.ConnectionError:
+    print("Internet connection error.")
+except Exception as e:
+    print("Error:", e)
+Sample Output
+Enter User ID (1-10): 3
+
+User Details
+------------------------------
+Name    : Clementine Bauch
+Email   : Samantha@yesenia.net
+Phone   : 1-463-123-4447
+Website : ramiro.info
+City    : McKenziehaven
+Another Example: Weather API
+import requests
+
+city = input("Enter city: ")
+
+url = f"https://wttr.in/{city}?format=j1"
+
+try:
+    response = requests.get(url)
+    response.raise_for_status()
+
+    data = response.json()
+
+    print(f"\nWeather in {city}")
+    print("Temperature:", data["current_condition"][0]["temp_C"], "°C")
+    print("Humidity:", data["current_condition"][0]["humidity"], "%")
+    print("Condition:", data["current_condition"][0]["weatherDesc"][0]["value"])
+
+except Exception as e:
+    print("Error:", e)
+How this maps to the topics in your image
+Topic	Code Example
+API requests (requests)	requests.get(url)
+JSON parsing	response.json()
+Error handling	try, except, response.raise_for_status()
+User input	input("Enter User ID: ")
+Clean output	Formatted print() statements
+
+
+
+############################################################################################
+
+The def keyword in Python is used to define (create) a function. A function lets you group related code into a reusable block, so you don't have to repeat the same logic multiple times.
+
+Why use def?
+
+Without functions, you often end up copying and pasting the same code.
+
+Without def
+name = "John"
+print(f"Hello, {name}")
+
+name = "Alice"
+print(f"Hello, {name}")
+
+name = "Bob"
+print(f"Hello, {name}")
+
+Notice that the print() statement is repeated.
+
+With def
+def greet(name):
+    print(f"Hello, {name}")
+
+greet("John")
+greet("Alice")
+greet("Bob")
+
+Output:
+
+Hello, John
+Hello, Alice
+Hello, Bob
+
+The greeting logic is written once and reused.
+
+When is it a best practice to use def?
+1. When code is repeated
+
+❌ Bad
+
+print("Connecting to database...")
+# logic
+
+print("Connecting to database...")
+# logic
+
+print("Connecting to database...")
+# logic
+
+✅ Good
+
+def connect_db():
+    print("Connecting to database...")
+    # logic
+
+connect_db()
+connect_db()
+connect_db()
+2. Break a large program into smaller tasks
+
+Instead of writing everything in one place:
+
+# 150 lines of code
+
+Use functions:
+
+def get_user_input():
+    ...
+
+def fetch_data():
+    ...
+
+def process_data():
+    ...
+
+def display_result():
+    ...
+
+This makes the program easier to read and maintain.
+
+3. API Example (Best Practice)
+
+Without functions:
+
+import requests
+
+response = requests.get("https://jsonplaceholder.typicode.com/users/1")
+
+if response.status_code == 200:
+    print(response.json())
+
+Now imagine you need to call the API 20 times.
+
+Better:
+
+import requests
+
+def get_user(user_id):
+    url = f"https://jsonplaceholder.typicode.com/users/{user_id}"
+
+    response = requests.get(url)
+
+    if response.status_code == 200:
+        return response.json()
+
+    return None
+
+user = get_user(1)
+
+print(user)
+
+Now you can simply call:
+
+get_user(1)
+get_user(2)
+get_user(5)
+4. Error handling in one place
+
+Instead of repeating try-except everywhere:
+
+import requests
+
+def fetch_data(url):
+    try:
+        response = requests.get(url)
+        response.raise_for_status()
+        return response.json()
+
+    except requests.exceptions.RequestException as e:
+        print("API Error:", e)
+        return None
+
+Now every API call is cleaner:
+
+data = fetch_data("https://jsonplaceholder.typicode.com/posts/1")
+5. Make code reusable
+def calculate_gst(price):
+    return price * 0.18
+
+Use it anywhere:
+
+gst = calculate_gst(1000)
+print(gst)
+
+gst = calculate_gst(5000)
+print(gst)
+Real-world project structure
+
+Suppose you're building a Weather App.
+
+Instead of writing everything together:
+
+# Get input
+# Build URL
+# Call API
+# Parse JSON
+# Print weather
+
+Write:
+
+import requests
+
+def get_city():
+    return input("Enter city: ")
+
+def fetch_weather(city):
+    url = f"https://wttr.in/{city}?format=j1"
+    response = requests.get(url)
+    return response.json()
+
+def display_weather(data):
+    current = data["current_condition"][0]
+    print("Temperature:", current["temp_C"])
+    print("Humidity:", current["humidity"])
+
+city = get_city()
+weather = fetch_weather(city)
+display_weather(weather)
+
+Each function has one responsibility, making the code easier to test and update.
+
+General guidelines
+
+Use a function when:
+
+✅ You need the same code in multiple places.
+✅ A block of code performs one clear task.
+✅ You want to improve readability.
+✅ You want to test or debug a specific piece of logic independently.
+
+You don't need a function for every 2–3 lines of code. If the logic is only used once and is very simple, keeping it inline can be perfectly reasonable.
+
+Beginner's rule of thumb
+
+When writing Python, ask yourself:
+
+"Will I use this logic again, or does this block represent one specific task?"
+
+If the answer is yes, it's usually a good candidate for a def function. This habit becomes especially valuable when working with APIs, automation scripts, and larger applications.
+
+
+#####################################################################
+
+
+The try block in Python is used to handle errors (exceptions) so your program doesn't crash unexpectedly.
+
+Why use try?
+
+Without try, an error stops the program.
+
+Without try
+num = int(input("Enter a number: "))
+print(100 / num)
+
+If the user enters:
+
+0
+
+Output:
+
+ZeroDivisionError: division by zero
+
+The program crashes.
+
+With try
+try:
+    num = int(input("Enter a number: "))
+    print(100 / num)
+
+except ZeroDivisionError:
+    print("Cannot divide by zero.")
+
+Output:
+
+Enter a number: 0
+Cannot divide by zero.
+
+The program continues instead of crashing.
+
+Syntax
+try:
+    # Code that may raise an exception
+
+except SomeException:
+    # Handle the exception
+
+else:
+    # Runs only if no exception occurred
+
+finally:
+    # Always runs (cleanup)
+Example 1: Invalid User Input
+
+Without try
+
+age = int(input("Enter age: "))
+print(age)
+
+Input:
+
+abc
+
+Program crashes with:
+
+ValueError
+
+With try
+
+try:
+    age = int(input("Enter age: "))
+    print(age)
+
+except ValueError:
+    print("Please enter a valid number.")
+Example 2: File Handling
+try:
+    file = open("data.txt", "r")
+    print(file.read())
+
+except FileNotFoundError:
+    print("File not found.")
+
+Without try, trying to open a missing file would stop the program.
+
+Example 3: API Request (Very Common)
+import requests
+
+try:
+    response = requests.get("https://jsonplaceholder.typicode.com/users/1")
+
+    response.raise_for_status()
+
+    data = response.json()
+
+    print(data["name"])
+
+except requests.exceptions.RequestException as e:
+    print("API Error:", e)
+
+Possible errors:
+
+No internet
+Server down
+Timeout
+404 Not Found
+
+Instead of crashing, the program reports the issue.
+
+Example 4: Multiple Exceptions
+try:
+    num = int(input("Enter number: "))
+    result = 100 / num
+    print(result)
+
+except ValueError:
+    print("Please enter numbers only.")
+
+except ZeroDivisionError:
+    print("Number cannot be zero.")
+
+Input:
+
+abc
+
+Output:
+
+Please enter numbers only.
+
+Input:
+
+0
+
+Output:
+
+Number cannot be zero.
+Example 5: Using else
+try:
+    num = int(input("Enter number: "))
+
+except ValueError:
+    print("Invalid input.")
+
+else:
+    print("You entered:", num)
+
+else runs only if there was no exception.
+
+Example 6: Using finally
+try:
+    file = open("sample.txt")
+
+except FileNotFoundError:
+    print("File not found.")
+
+finally:
+    print("Program finished.")
+
+Output:
+
+File not found.
+Program finished.
+
+finally is useful for cleanup, such as closing files or database connections.
+
+Real API Project Example
+import requests
+
+def get_user(user_id):
+    url = f"https://jsonplaceholder.typicode.com/users/{user_id}"
+
+    try:
+        response = requests.get(url, timeout=5)
+        response.raise_for_status()
+        return response.json()
+
+    except requests.exceptions.Timeout:
+        print("Request timed out.")
+
+    except requests.exceptions.ConnectionError:
+        print("No internet connection.")
+
+    except requests.exceptions.HTTPError:
+        print("User not found.")
+
+    except requests.exceptions.RequestException as e:
+        print("Something went wrong:", e)
+
+    return None
+
+user = get_user(1)
+
+if user:
+    print(user["name"])
+
+This is a common pattern in real-world applications because it handles different kinds of failures gracefully.
+
+Best Practices
+
+✅ Catch only the exceptions you expect:
+
+try:
+    value = int(input())
+
+except ValueError:
+    print("Invalid number")
+
+❌ Avoid catching every exception unless you have a good reason:
+
+try:
+    ...
+except Exception:
+    print("Error")
+
+Catching all exceptions can hide bugs and make debugging harder.
+
+When should you use try?
+
+Use try when an operation can reasonably fail due to factors outside your program's control, such as:
+
+✅ User input (int(input()))
+✅ API calls (requests.get())
+✅ Reading or writing files
+✅ Database operations
+✅ Network communication
+✅ Accessing resources that may not exist
+
+Don't use try as a replacement for normal program logic. For example:
+
+# Better
+if age >= 18:
+    print("Adult")
+
+# Not appropriate
+try:
+    if age >= 18:
+        print("Adult")
+except:
+    pass
+
+A good rule of thumb is: use try when you're interacting with something that can fail unpredictably (user input, files, network, APIs), not for ordinary conditions that you can check with if statements.
+
+
+####################################################################
+
+
+
+What is the use of except in Python?
+
+except is used to catch and handle errors (exceptions) that happen inside a try block.
+
+Think of it like:
+
+try → "Run this code, but it may fail."
+except → "If it fails in this specific way, handle it here."
+Basic Syntax
+try:
+    # Code that may fail
+
+except ErrorType:
+    # Code to handle that error
+Example 1: Division by Zero
+Without except
+number = 10 / 0
+print(number)
+
+Output:
+
+ZeroDivisionError: division by zero
+
+Program stops.
+
+With except
+try:
+    number = 10 / 0
+
+except ZeroDivisionError:
+    print("You cannot divide by zero.")
+
+Output:
+
+You cannot divide by zero.
+
+The program handles the error gracefully.
+
+Example 2: User Input Error
+
+Problem:
+
+age = int(input("Enter your age: "))
+
+If user enters:
+
+abc
+
+Python gives:
+
+ValueError
+
+Solution:
+
+try:
+    age = int(input("Enter your age: "))
+    print("Your age is", age)
+
+except ValueError:
+    print("Please enter a valid number.")
+
+Output:
+
+Enter your age: abc
+Please enter a valid number.
+Example 3: File Not Found
+try:
+    file = open("employee.txt", "r")
+    data = file.read()
+
+except FileNotFoundError:
+    print("File does not exist.")
+
+If employee.txt is missing:
+
+Output:
+
+File does not exist.
+Example 4: API Error Handling (Real-world Example)
+import requests
+
+try:
+    response = requests.get(
+        "https://api.example.com/users",
+        timeout=5
+    )
+
+    response.raise_for_status()
+
+    data = response.json()
+    print(data)
+
+except requests.exceptions.Timeout:
+    print("API took too long to respond.")
+
+except requests.exceptions.ConnectionError:
+    print("Internet connection problem.")
+
+except requests.exceptions.HTTPError:
+    print("API returned an error.")
+
+
+Here each except handles a different problem:
+
+Error	Meaning
+Timeout	Server took too long
+ConnectionError	Network problem
+HTTPError	API returned 404/500
+Example 5: Multiple Exceptions Together
+try:
+    x = int(input("Enter number: "))
+    result = 100 / x
+
+except (ValueError, ZeroDivisionError):
+    print("Invalid input.")
+
+Handles both:
+
+Input:
+
+abc
+
+or
+
+0
+Example 6: Using as e to See the Error
+try:
+    print(10 / 0)
+
+except Exception as e:
+    print("Error occurred:", e)
+
+Output:
+
+Error occurred: division by zero
+
+e stores the actual error message.
+
+When should you use except?
+
+Use except when errors are expected and recoverable:
+
+✅ User entering wrong data
+
+int(input())
+
+✅ File may not exist
+
+open("file.txt")
+
+✅ API/server may fail
+
+requests.get(url)
+
+✅ Database connection may fail
+
+database.connect()
+Best Practice
+Good:
+try:
+    age = int(input("Age: "))
+
+except ValueError:
+    print("Enter numbers only.")
+Avoid:
+try:
+    age = int(input("Age: "))
+
+except:
+    print("Error")
+
+Why? Because it hides all errors, including programming mistakes.
+
+Simple rule to remember:
+try     → Code that can fail
+except  → What to do when it fails
+
+Example:
+
+try:
+    download_file()
+
+except NetworkError:
+    retry_download()
+
+In professional Python applications, except is commonly used around APIs, files, databases, user input, and external systems where failures can happen outside your control.
