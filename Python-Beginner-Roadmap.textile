@@ -1,0 +1,247 @@
+Python Beginner Roadmap
+1. What is Python?
+
+Python is a high-level, easy-to-read programming language used for:
+
+Data Science
+Artificial Intelligence (AI)
+Machine Learning
+Web Development
+Automation
+Cyber Security
+
+Example:
+
+print("Hello, World!")
+
+Output:
+
+Hello, World!
+2. Why Learn Python?
+
+Python is one of the most popular programming languages because it is:
+
+Easy to learn
+Beginner-friendly
+Powerful
+Huge community support
+Used by companies like Google, Netflix, Microsoft, Amazon, Meta, and OpenAI
+
+Career opportunities:
+
+Data Scientist
+AI Engineer
+Machine Learning Engineer
+DevOps Engineer
+Cloud Engineer
+Automation Tester
+Backend Developer
+3. Real-World Uses of Python
+Data Science
+
+Analyze sales data
+
+import pandas as pd
+
+sales = [100, 200, 300]
+
+print(sum(sales))
+Artificial Intelligence
+
+ChatGPT is built using Python.
+
+Example libraries:
+
+TensorFlow
+PyTorch
+Scikit-learn
+Automation
+
+Rename 1,000 files automatically.
+
+import os
+
+files = os.listdir()
+
+print(files)
+Web Development
+
+Popular frameworks:
+
+Django
+Flask
+FastAPI
+Data Visualization
+import matplotlib.pyplot as plt
+
+x = [1,2,3]
+y = [2,4,6]
+
+plt.plot(x,y)
+plt.show()
+4. Install Python (Windows)
+Step 1
+
+Download Python from:
+
+https://python.org/downloads
+
+Step 2
+
+Run installer
+
+✔ Check
+
+Add Python to PATH
+
+Click
+
+Install Now
+5. Install VS Code
+
+Download from:
+
+https://code.visualstudio.com
+
+Install the following extension:
+
+Python
+
+Publisher:
+
+Microsoft
+6. Check Python Installation
+
+Open Command Prompt
+
+Type
+
+python --version
+
+or
+
+python3 --version
+
+Example Output
+
+Python 3.13.2
+7. Write Your First Program
+
+Create
+
+hello.py
+
+Write
+
+print("Hello, Python!")
+
+Save
+
+Run
+
+python hello.py
+
+Output
+
+Hello, Python!
+8. Run Python in VS Code
+
+Open VS Code
+
+Create
+
+main.py
+
+Write
+
+print("Welcome to Python")
+
+Click
+
+▶ Run
+
+Output
+
+Welcome to Python
+9. Variables
+
+Variables store values.
+
+name = "Shailesh"
+age = 43
+
+print(name)
+print(age)
+
+Output
+
+Shailesh
+43
+10. Data Types
+Integer
+age = 43
+Float
+salary = 50000.75
+String
+name = "Shailesh"
+Boolean
+is_working = True
+List
+fruits = ["Apple","Banana","Mango"]
+Tuple
+numbers = (1,2,3)
+Dictionary
+student = {
+    "Name":"Rahul",
+    "Age":20
+}
+Example Program
+name = "Shailesh"
+age = 43
+salary = 65000.50
+is_married = True
+
+print(name)
+print(age)
+print(salary)
+print(is_married)
+
+Output
+
+Shailesh
+43
+65000.5
+True
+Mini Project
+
+Suppose you want to store employee details:
+
+employee_name = "Rahul"
+employee_age = 28
+employee_salary = 60000
+department = "IT"
+
+print("Employee Name:", employee_name)
+print("Age:", employee_age)
+print("Salary:", employee_salary)
+print("Department:", department)
+
+Output
+
+Employee Name: Rahul
+Age: 28
+Salary: 60000
+Department: IT
+Recommended Learning Sequence (especially for Data Science)
+Python Basics (variables, data types, input/output, operators)
+Control Statements (if, else, for, while)
+Functions
+Lists, Tuples, Dictionaries, and Sets
+File Handling
+Object-Oriented Programming (OOP)
+Exception Handling
+NumPy (numerical computing)
+Pandas (data analysis)
+Matplotlib and Plotly (visualization)
+SQL (working with databases)
+Scikit-learn (machine learning)
