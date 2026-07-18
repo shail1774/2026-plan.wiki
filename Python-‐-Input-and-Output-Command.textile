@@ -1,0 +1,290 @@
+1. print() Function – Display Output
+
+The print() function is used to display output on the screen.
+
+Syntax
+print(value)
+Example 1
+print("Hello, World!")
+
+Output
+
+Hello, World!
+Example 2
+name = "Shailesh"
+age = 43
+
+print(name)
+print(age)
+
+Output
+
+Shailesh
+43
+Example 3: Printing Multiple Values
+name = "Shailesh"
+age = 43
+
+print("Name:", name)
+print("Age:", age)
+
+Output
+
+Name: Shailesh
+Age: 43
+2. input() Function – Take User Input
+
+The input() function allows the user to enter data from the keyboard.
+
+Syntax
+variable = input("Message")
+Example
+name = input("Enter your name: ")
+
+print("Hello", name)
+
+Output
+
+Enter your name: Shailesh
+Hello Shailesh
+3. Storing Input in Variables
+
+Whatever the user enters is stored in a variable.
+
+Example
+city = input("Enter your city: ")
+
+print("You live in", city)
+
+Output
+
+Enter your city: Mumbai
+You live in Mumbai
+Important Note
+
+By default, input() returns a string, even if the user enters a number.
+
+age = input("Enter age: ")
+
+print(age)
+print(type(age))
+
+Output
+
+43
+<class 'str'>
+4. Converting Input Types
+
+Since input() returns a string, convert it to the required type using int(), float(), etc.
+
+Convert to Integer
+age = int(input("Enter your age: "))
+
+print(age)
+print(type(age))
+
+Output
+
+Enter your age: 43
+43
+<class 'int'>
+Convert to Float
+height = float(input("Enter your height: "))
+
+print(height)
+
+Output
+
+Enter your height: 5.7
+5.7
+Example: Add Two Numbers
+Without Conversion (Wrong)
+num1 = input("Enter first number: ")
+num2 = input("Enter second number: ")
+
+print(num1 + num2)
+
+Input
+
+10
+20
+
+Output
+
+1020
+
+The numbers are treated as strings and concatenated.
+
+With Conversion (Correct)
+num1 = int(input("Enter first number: "))
+num2 = int(input("Enter second number: "))
+
+print(num1 + num2)
+
+Input
+
+10
+20
+
+Output
+
+30
+5. Comments in Python
+
+Comments are ignored by Python and are used to explain code.
+
+Single-Line Comment
+# This is a comment
+
+print("Hello")
+Multi-Line Comment
+"""
+This program
+calculates
+the sum of two numbers.
+"""
+
+print("Python")
+6. Formatting Output
+
+Python provides several ways to format output.
+
+Method 1: Using Commas
+name = "Shailesh"
+age = 43
+
+print("Name:", name, "Age:", age)
+
+Output
+
+Name: Shailesh Age: 43
+Method 2: Using f-Strings (Recommended)
+
+An f-string lets you embed variables directly inside a string.
+
+name = "Shailesh"
+age = 43
+
+print(f"My name is {name} and I am {age} years old.")
+
+Output
+
+My name is Shailesh and I am 43 years old.
+More Examples
+a = 10
+b = 20
+
+print(f"{a} + {b} = {a+b}")
+
+Output
+
+10 + 20 = 30
+Method 3: Using format()
+name = "Shailesh"
+age = 43
+
+print("My name is {} and I am {} years old.".format(name, age))
+
+Output
+
+My name is Shailesh and I am 43 years old.
+7. Mini Practice Challenge
+Program 1: Personal Information
+name = input("Enter your name: ")
+age = int(input("Enter your age: "))
+city = input("Enter your city: ")
+
+print()
+print("===== PERSONAL DETAILS =====")
+print("Name :", name)
+print("Age  :", age)
+print("City :", city)
+Sample Output
+Enter your name: Shailesh
+Enter your age: 43
+Enter your city: Mumbai
+
+===== PERSONAL DETAILS =====
+Name : Shailesh
+Age  : 43
+City : Mumbai
+Program 2: Calculate Area of a Rectangle
+length = float(input("Enter length: "))
+width = float(input("Enter width: "))
+
+area = length * width
+
+print(f"Area = {area}")
+Sample Output
+Enter length: 10
+Enter width: 5
+
+Area = 50.0
+Program 3: Calculate Simple Interest
+
+Formula:
+
+SI = (P × R × T) / 100
+principal = float(input("Enter Principal: "))
+rate = float(input("Enter Rate: "))
+time = float(input("Enter Time (years): "))
+
+si = (principal * rate * time) / 100
+
+print(f"Simple Interest = {si}")
+Sample Output
+Enter Principal: 10000
+Enter Rate: 8
+Enter Time (years): 2
+
+Simple Interest = 1600.0
+Program 4: Even or Odd Number
+number = int(input("Enter a number: "))
+
+if number % 2 == 0:
+    print("Even Number")
+else:
+    print("Odd Number")
+Sample Output
+Enter a number: 25
+
+Odd Number
+Complete Example Program
+# Accept user details
+name = input("Enter your name: ")
+age = int(input("Enter your age: "))
+salary = float(input("Enter your salary: "))
+
+# Display details
+print("\n===== EMPLOYEE DETAILS =====")
+print("Name:", name)
+print("Age:", age)
+print("Salary:", salary)
+
+# f-string formatting
+print(f"\nHello {name}, next year you will be {age + 1} years old.")
+Sample Output
+Enter your name: Shailesh
+Enter your age: 43
+Enter your salary: 75000
+
+===== EMPLOYEE DETAILS =====
+Name: Shailesh
+Age: 43
+Salary: 75000.0
+
+Hello Shailesh, next year you will be 44 years old.
+Interview Questions
+What is the difference between print() and input()?
+print() displays output to the screen.
+input() reads input from the user.
+What data type does input() return by default?
+str (string).
+Why do we use int() or float() with input()?
+To convert the input string into a numeric type for calculations.
+What are comments used for?
+To explain code and improve readability. Python ignores comments during execution.
+What is the advantage of f-strings?
+They make it easy to insert variables and expressions directly into strings, making the code more readable than using commas or format().
+
+These input/output concepts are essential for writing interactive Python programs and are used extensively in automation, data analysis (NumPy, Pandas), and database applications (such as fetching input parameters before querying a SQL database).
