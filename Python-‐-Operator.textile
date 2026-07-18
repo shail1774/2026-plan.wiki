@@ -1,0 +1,386 @@
+This topic covers Operators in Python. Operators are special symbols used to perform operations on variables and values.
+
+For example:
+
+a = 10
+b = 5
+
+print(a + b)
+
+Here, + is an operator that adds two numbers.
+
+Types of Operators in Python
+
+The image covers four main types:
+
+Arithmetic Operators
+Comparison Operators
+Logical Operators
+Assignment Operators
+
+Let's understand each one.
+
+1. Arithmetic Operators
+
+Arithmetic operators perform mathematical calculations.
+
+Operator	Meaning	Example
++	Addition	a + b
+-	Subtraction	a - b
+*	Multiplication	a * b
+/	Division	a / b
+//	Floor Division	a // b
+%	Modulus (Remainder)	a % b
+**	Power	a ** b
+Addition (+)
+a = 20
+b = 10
+
+print(a + b)
+
+Output
+
+30
+Subtraction (-)
+a = 20
+b = 10
+
+print(a - b)
+
+Output
+
+10
+Multiplication (*)
+a = 20
+b = 10
+
+print(a * b)
+
+Output
+
+200
+Division (/)
+
+Always returns a float.
+
+a = 20
+b = 10
+
+print(a / b)
+
+Output
+
+2.0
+Floor Division (//)
+
+Returns only the integer part.
+
+a = 25
+b = 4
+
+print(a // b)
+
+Output
+
+6
+
+Because
+
+25 / 4 = 6.25
+
+Floor division removes the decimal part.
+
+Modulus (%)
+
+Returns the remainder.
+
+a = 25
+b = 4
+
+print(a % b)
+
+Output
+
+1
+
+Useful for checking even or odd numbers.
+
+num = 12
+
+print(num % 2)
+
+Output
+
+0
+
+Since the remainder is 0, the number is even.
+
+Power (**)
+print(2 ** 3)
+
+Output
+
+8
+
+Meaning
+
+2 × 2 × 2
+Arithmetic Program
+a = 20
+b = 6
+
+print("Addition:", a + b)
+print("Subtraction:", a - b)
+print("Multiplication:", a * b)
+print("Division:", a / b)
+print("Floor Division:", a // b)
+print("Remainder:", a % b)
+print("Power:", a ** b)
+
+Output
+
+Addition: 26
+Subtraction: 14
+Multiplication: 120
+Division: 3.3333333333333335
+Floor Division: 3
+Remainder: 2
+Power: 64000000
+2. Comparison Operators
+
+Comparison operators compare two values and return True or False.
+
+Operator	Meaning
+==	Equal
+!=	Not Equal
+>	Greater Than
+<	Less Than
+>=	Greater Than or Equal
+<=	Less Than or Equal
+Equal (==)
+a = 10
+b = 10
+
+print(a == b)
+
+Output
+
+True
+Not Equal (!=)
+a = 10
+b = 20
+
+print(a != b)
+
+Output
+
+True
+Greater Than (>)
+print(25 > 15)
+
+Output
+
+True
+Less Than (<)
+print(10 < 5)
+
+Output
+
+False
+Greater Than or Equal (>=)
+print(18 >= 18)
+
+Output
+
+True
+Less Than or Equal (<=)
+print(12 <= 8)
+
+Output
+
+False
+Comparison Program
+age = 18
+
+print(age >= 18)
+print(age < 18)
+
+Output
+
+True
+False
+3. Logical Operators
+
+Logical operators combine multiple conditions.
+
+Operator	Meaning
+and	Both conditions must be True
+or	At least one condition must be True
+not	Reverses the result
+AND
+age = 25
+salary = 50000
+
+print(age > 18 and salary > 30000)
+
+Output
+
+True
+
+Both conditions are true.
+
+OR
+age = 15
+salary = 50000
+
+print(age > 18 or salary > 30000)
+
+Output
+
+True
+
+Only one condition needs to be true.
+
+NOT
+is_logged_in = True
+
+print(not is_logged_in)
+
+Output
+
+False
+Truth Table
+A	B	A and B	A or B
+True	True	True	True
+True	False	False	True
+False	True	False	True
+False	False	False	False
+4. Assignment Operators
+
+Assignment operators assign or update values.
+
+Operator	Example	Same As
+=	x = 10	Assign value
++=	x += 5	x = x + 5
+-=	x -= 5	x = x - 5
+*=	x *= 2	x = x * 2
+/=	x /= 2	x = x / 2
+%=	x %= 2	x = x % 2
+=
+x = 10
+
+print(x)
+
+Output
+
+10
++=
+x = 10
+
+x += 5
+
+print(x)
+
+Output
+
+15
+-=
+x = 20
+
+x -= 5
+
+print(x)
+
+Output
+
+15
+*=
+x = 10
+
+x *= 3
+
+print(x)
+
+Output
+
+30
+/=
+x = 20
+
+x /= 5
+
+print(x)
+
+Output
+
+4.0
+Real-Life Example: Student Result
+marks = int(input("Enter marks: "))
+
+if marks >= 35:
+    print("Pass")
+else:
+    print("Fail")
+
+Sample Output
+
+Enter marks: 75
+Pass
+
+This program uses:
+
+input() to get user input.
+int() to convert the input to a number.
+>= (comparison operator) to check the marks.
+if statement to decide whether the student passed.
+Real-Life Example: Login System
+username = input("Enter username: ")
+password = input("Enter password: ")
+
+if username == "admin" and password == "1234":
+    print("Login Successful")
+else:
+    print("Invalid Username or Password")
+
+Sample Output
+
+Enter username: admin
+Enter password: 1234
+
+Login Successful
+
+This program uses:
+
+== (comparison operator) to compare the entered username and password.
+and (logical operator) to ensure both conditions are true.
+Practice Program: Calculator
+num1 = float(input("Enter first number: "))
+num2 = float(input("Enter second number: "))
+
+print(f"Addition       : {num1 + num2}")
+print(f"Subtraction    : {num1 - num2}")
+print(f"Multiplication : {num1 * num2}")
+print(f"Division       : {num1 / num2}")
+print(f"Floor Division : {num1 // num2}")
+print(f"Remainder      : {num1 % num2}")
+print(f"Power          : {num1 ** num2}")
+Interview Questions
+What are operators in Python?
+Operators are symbols used to perform operations on variables and values.
+What is the difference between / and //?
+/ returns the exact division result as a float.
+// returns the floor (integer) part of the division.
+What is the difference between = and ==?
+= assigns a value to a variable.
+== compares two values and returns True or False.
+When do we use % (modulus)?
+To find the remainder, such as checking whether a number is even or odd (num % 2 == 0).
+What is the difference between and and or?
+and requires all conditions to be True.
+or requires at least one condition to be True.
+Summary
+Operator Type	Purpose	Example
+Arithmetic	Mathematical calculations	+, -, *, /, %, //, **
+Comparison	Compare values	==, !=, >, <, >=, <=
+Logical	Combine conditions	and, or, not
+Assignment	Assign or update values	=, +=, -=, *=, /=
