@@ -1,0 +1,279 @@
+
+If you're learning Data Science, the first two Python libraries you should master are NumPy and Pandas.
+
+Think of them like this:
+
+NumPy = Works with numbers, arrays, and mathematical operations.
+Pandas = Works with tables (Excel-like data), filtering, analysis, and cleaning.
+1. NumPy (Numerical Python)
+
+NumPy is used for:
+
+Fast calculations
+Arrays
+Matrix operations
+Statistics
+Linear algebra
+
+First install:
+
+pip install numpy
+
+Import:
+
+import numpy as np
+Example 1: Creating Arrays
+import numpy as np
+
+arr = np.array([10,20,30,40])
+
+print(arr)
+
+Output
+
+[10 20 30 40]
+Example 2: Mathematical Operations
+import numpy as np
+
+arr = np.array([10,20,30])
+
+print(arr + 5)
+print(arr * 2)
+print(arr / 10)
+
+Output
+
+[15 25 35]
+[20 40 60]
+[1. 2. 3.]
+
+NumPy performs the operation on every element automatically.
+
+Example 3: Mean, Sum, Max
+import numpy as np
+
+marks = np.array([75,80,90,95])
+
+print("Sum =", np.sum(marks))
+print("Average =", np.mean(marks))
+print("Maximum =", np.max(marks))
+print("Minimum =", np.min(marks))
+
+Output
+
+Sum = 340
+Average = 85
+Maximum = 95
+Minimum = 75
+Example 4: 2D Array (Matrix)
+import numpy as np
+
+data = np.array([
+    [1,2,3],
+    [4,5,6]
+])
+
+print(data)
+
+Output
+
+[[1 2 3]
+ [4 5 6]]
+
+Access an element:
+
+print(data[0][1])
+
+Output
+
+2
+2. Pandas
+
+Pandas is used to:
+
+Read Excel
+Read CSV
+Analyze data
+Filter rows
+Group data
+Handle missing values
+
+Install
+
+pip install pandas
+
+Import
+
+import pandas as pd
+Example 1: Create DataFrame
+import pandas as pd
+
+data = {
+    "Name":["Amit","Rahul","Neha"],
+    "Age":[25,30,22],
+    "Salary":[50000,70000,60000]
+}
+
+df = pd.DataFrame(data)
+
+print(df)
+
+Output
+
+    Name  Age  Salary
+0   Amit   25   50000
+1  Rahul   30   70000
+2   Neha   22   60000
+
+A DataFrame is like an Excel sheet.
+
+Example 2: Read CSV File
+
+Suppose employees.csv
+
+Name,Age,Salary
+Amit,25,50000
+Rahul,30,70000
+Neha,22,60000
+
+Python
+
+import pandas as pd
+
+df = pd.read_csv("employees.csv")
+
+print(df)
+Example 3: View Data
+print(df.head())
+
+Shows first 5 rows.
+
+print(df.tail())
+
+Shows last 5 rows.
+
+Example 4: Select Column
+print(df["Salary"])
+
+Output
+
+0    50000
+1    70000
+2    60000
+Example 5: Multiple Columns
+print(df[["Name","Salary"]])
+
+Output
+
+    Name Salary
+0   Amit 50000
+1  Rahul 70000
+2   Neha 60000
+Example 6: Filter Data
+
+Employees earning more than 55,000.
+
+result = df[df["Salary"] > 55000]
+
+print(result)
+
+Output
+
+    Name  Age Salary
+1 Rahul   30 70000
+2 Neha    22 60000
+Example 7: Average Salary
+print(df["Salary"].mean())
+
+Output
+
+60000
+Example 8: Maximum Salary
+print(df["Salary"].max())
+
+Output
+
+70000
+Example 9: Add New Column
+df["Bonus"] = df["Salary"] * 0.10
+
+print(df)
+
+Output
+
+    Name Age Salary Bonus
+0   Amit 25 50000 5000
+1 Rahul 30 70000 7000
+2 Neha 22 60000 6000
+Example 10: Sort Data
+df.sort_values(by="Salary", ascending=False)
+
+Output
+
+Rahul
+Neha
+Amit
+Example 11: Missing Values
+print(df.isnull())
+
+Count missing values
+
+print(df.isnull().sum())
+
+Fill missing values
+
+df.fillna(0)
+Combining NumPy and Pandas
+import pandas as pd
+import numpy as np
+
+marks = np.array([80,90,75,60,95])
+
+df = pd.DataFrame({
+    "Marks": marks
+})
+
+df["Percentage"] = df["Marks"] / 100 * 100
+
+print(df)
+
+Output
+
+   Marks  Percentage
+0     80        80.0
+1     90        90.0
+2     75        75.0
+3     60        60.0
+4     95        95.0
+Real-World Data Science Example
+import pandas as pd
+
+employees = pd.DataFrame({
+    "Name":["Amit","Rahul","Neha","Priya","Ravi"],
+    "Department":["IT","HR","IT","Finance","IT"],
+    "Salary":[50000,45000,70000,65000,55000]
+})
+
+# Average salary by department
+result = employees.groupby("Department")["Salary"].mean()
+
+print(result)
+
+Output
+
+Department
+Finance    65000
+HR         45000
+IT         58333.33
+
+This type of analysis is common in business intelligence and HR analytics.
+
+NumPy vs Pandas
+Feature	NumPy	Pandas
+Data Type	Arrays	Tables (DataFrames)
+Best For	Numerical computing	Data analysis
+Speed	Very fast	Fast
+Read CSV/Excel	No	Yes
+Missing Values	Basic support	Excellent support
+Grouping	No	Yes (groupby)
+Filtering	Limited	Powerful
