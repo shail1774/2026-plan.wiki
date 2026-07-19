@@ -1,0 +1,393 @@
+File handling is used to store data permanently in a file. Unlike variables (which lose data when the program ends), files save data that you can use later.
+
+Python provides built-in functions for creating, reading, writing, appending, and deleting files.
+
+Why File Handling?
+
+Without file handling:
+
+name = "Shailesh"
+print(name)
+
+After the program closes, the value is lost.
+
+With file handling:
+
+student.txt
+
+Name : Shailesh
+Age  : 43
+City : Mumbai
+
+The data remains even after the program ends.
+
+Python File Handling Operations
+Operation	Description
+open()	Opens a file
+read()	Reads data
+write()	Writes data
+append()	Adds data
+close()	Closes the file
+delete	Deletes the file
+open() Function
+Syntax
+file_object = open(filename, mode)
+
+Example
+
+file = open("student.txt", "w")
+
+Here
+
+student.txt → File name
+"w" → Write mode
+File Modes
+Mode	Description
+r	Read only
+w	Write (creates a new file or overwrites existing content)
+a	Append (adds data at the end)
+x	Create a new file; raises an error if it already exists
+r+	Read and write
+w+	Read and write; overwrites existing content
+a+	Read and append
+Write Mode ("w")
+
+If the file does not exist:
+
+Python creates it.
+
+If the file already exists:
+
+Old data is deleted.
+New data is written.
+Example 1 – Create a File
+file = open("student.txt", "w")
+
+file.write("Hello Python")
+
+file.close()
+
+After running, the file contains:
+
+Hello Python
+Example 2 – Write Multiple Lines
+file = open("employee.txt", "w")
+
+file.write("Name : Shailesh\n")
+file.write("Age : 43\n")
+file.write("Salary : 75000\n")
+
+file.close()
+
+Output (employee.txt):
+
+Name : Shailesh
+Age : 43
+Salary : 75000
+
+Notice the \n, which starts a new line.
+
+Append Mode ("a")
+
+Append mode adds new content without deleting the old content.
+
+Example
+
+Initially, student.txt contains:
+
+Rahul
+
+Program:
+
+file = open("student.txt", "a")
+
+file.write("\nShailesh")
+
+file.close()
+
+Output:
+
+Rahul
+Shailesh
+
+Existing data is preserved.
+
+Difference Between "w" and "a"
+
+Initial file:
+
+Rahul
+
+Using "w":
+
+file = open("student.txt", "w")
+file.write("Shailesh")
+file.close()
+
+Result:
+
+Shailesh
+
+Old data is erased.
+
+Using "a":
+
+file = open("student.txt", "a")
+file.write("\nShailesh")
+file.close()
+
+Result:
+
+Rahul
+Shailesh
+
+Old data remains.
+
+Read and Write Mode ("+")
+
+The + allows both reading and writing.
+
+r+
+file = open("student.txt", "r+")
+
+print(file.read())
+
+file.write("\nNew Student")
+
+file.close()
+
+You can both read from and write to the file.
+
+w+
+file = open("student.txt", "w+")
+
+file.write("Python")
+
+file.seek(0)
+
+print(file.read())
+
+file.close()
+
+Output:
+
+Python
+
+w+ deletes the existing content before writing.
+
+a+
+file = open("student.txt", "a+")
+
+file.write("\nJava")
+
+file.seek(0)
+
+print(file.read())
+
+file.close()
+
+Output:
+
+Python
+Java
+
+a+ appends to the end but allows reading after moving the cursor with seek(0).
+
+Why Use seek(0)?
+
+After writing, the file pointer is at the end of the file. To read from the beginning, reset the pointer.
+
+file.seek(0)
+close()
+
+Always close the file after use.
+
+file.close()
+
+Why?
+
+Saves data correctly.
+Releases system resources.
+Prevents file corruption.
+Better Way – Using with
+
+Instead of manually calling close(), use a with statement.
+
+Syntax
+with open("student.txt", "w") as file:
+    file.write("Python")
+
+Advantages:
+
+Automatically closes the file.
+Cleaner and safer code.
+Recommended in real projects.
+Complete Example
+with open("student.txt", "w") as file:
+    file.write("Name : Shailesh\n")
+    file.write("Age : 43\n")
+    file.write("City : Mumbai\n")
+
+print("File created successfully.")
+
+Output:
+
+File created successfully.
+Writing User Input to a File
+name = input("Enter Name: ")
+age = input("Enter Age: ")
+
+with open("student.txt", "w") as file:
+    file.write(f"Name : {name}\n")
+    file.write(f"Age : {age}")
+
+print("Data Saved Successfully")
+
+Sample Output
+
+Enter Name: Shailesh
+Enter Age: 43
+
+Data Saved Successfully
+
+File content:
+
+Name : Shailesh
+Age : 43
+Writing Multiple Students
+with open("students.txt", "a") as file:
+
+    for i in range(3):
+
+        name = input("Enter Name: ")
+        marks = input("Enter Marks: ")
+
+        file.write(f"{name} - {marks}\n")
+
+Input
+
+Rahul
+80
+
+Amit
+75
+
+Shailesh
+90
+
+File
+
+Rahul - 80
+Amit - 75
+Shailesh - 90
+Deleting a File
+
+Python uses the os module.
+
+import os
+
+os.remove("student.txt")
+
+If the file exists:
+
+student.txt deleted successfully.
+Safe Delete
+import os
+
+if os.path.exists("student.txt"):
+    os.remove("student.txt")
+    print("File Deleted")
+else:
+    print("File Not Found")
+Real-World Example – Employee Database
+name = input("Employee Name: ")
+salary = input("Salary: ")
+
+with open("employee.txt", "a") as file:
+
+    file.write(f"{name},{salary}\n")
+
+print("Employee Saved Successfully")
+
+File
+
+Rahul,50000
+Amit,70000
+Shailesh,80000
+Real-World Example – Log File
+from datetime import datetime
+
+with open("log.txt", "a") as file:
+
+    file.write(f"Program started at {datetime.now()}\n")
+
+Each run appends a timestamp:
+
+Program started at 2026-07-19 10:00:15
+Program started at 2026-07-19 10:10:42
+Common Mistakes
+1. Forgetting to close the file
+file = open("abc.txt", "w")
+file.write("Hello")
+
+Better:
+
+with open("abc.txt", "w") as file:
+    file.write("Hello")
+2. Using "w" when you want to keep existing data
+open("student.txt", "w")
+
+This deletes the old content.
+
+Use:
+
+open("student.txt", "a")
+3. Trying to delete a file that doesn't exist
+
+Wrong:
+
+os.remove("abc.txt")
+
+Better:
+
+if os.path.exists("abc.txt"):
+    os.remove("abc.txt")
+Interview Questions
+Q1. What is file handling?
+
+Answer: File handling is the process of creating, reading, writing, appending, and deleting files in Python.
+
+Q2. What is the difference between "w" and "a"?
+w	a
+Creates a new file if needed	Creates a new file if needed
+Deletes existing content	Keeps existing content
+Starts writing from the beginning	Adds data at the end
+Q3. What is the advantage of with open()?
+Automatically closes the file.
+Prevents resource leaks.
+Makes code cleaner and safer.
+Q4. What does seek(0) do?
+
+It moves the file pointer back to the beginning of the file so you can read from the start.
+
+Q5. How do you delete a file?
+import os
+
+os.remove("student.txt")
+Summary
+Mode	Creates File	Deletes Existing Data	Can Read	Can Write
+r	❌	❌	✅	❌
+w	✅	✅	❌	✅
+a	✅	❌	❌	✅ (append)
+x	✅ (only if file doesn't exist)	❌	❌	✅
+r+	❌	❌	✅	✅
+w+	✅	✅	✅	✅
+a+	✅	❌	✅	✅ (append)
+Best Practice
+
+For modern Python code, prefer the with open(...) syntax because it automatically manages file closing and reduces the chance of bugs:
+
+with open("example.txt", "a", encoding="utf-8") as file:
+    file.write("Hello, Python!\n")
+
+This is the style you'll see in production applications, automation scripts, and data engineering projects.
