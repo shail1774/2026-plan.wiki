@@ -1,0 +1,637 @@
+Python Paramiko Module (SSH Automation) - Complete Guide with Examples
+
+
+
+Paramiko is a Python library used to connect to remote Linux/Unix servers securely using the SSH (Secure Shell) protocol. It allows you to:
+
+Connect to remote servers
+Execute Linux commands
+Transfer files (SFTP)
+Upload and download files
+Automate server administration
+Configure network devices (Cisco, Juniper, etc.)
+
+It is widely used in DevOps, Cloud, SRE, and Automation.
+
+Why Paramiko?
+
+Suppose you have 100 Linux servers.
+
+Instead of logging into each server manually:
+
+ssh user@192.168.1.10
+
+You can automate everything using Python.
+
+Example tasks:
+
+Check disk space
+Restart services
+Deploy applications
+Collect log files
+Execute shell scripts
+Installation
+pip install paramiko
+
+Check installation
+
+import paramiko
+
+print(paramiko.__version__)
+Basic Workflow
+Python Script
+      |
+      |
+ Paramiko
+      |
+      |
+ SSH Connection
+      |
+      |
+Remote Linux Server
+Important Classes
+Class	Purpose
+SSHClient	Connect to SSH server
+AutoAddPolicy	Accept unknown SSH keys
+SFTPClient	Transfer files
+RSAKey	Authenticate using private key
+Example 1: Connect to Remote Linux Server
+import paramiko
+
+ssh = paramiko.SSHClient()
+
+ssh.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+
+ssh.connect(
+    hostname="192.168.1.20",
+    username="ubuntu",
+    password="mypassword"
+)
+
+print("Connected Successfully")
+
+ssh.close()
+Understanding Each Line
+
+Create SSH client
+
+ssh = paramiko.SSHClient()
+
+Accept unknown host keys
+
+ssh.set_missing_host_key_policy(
+    paramiko.AutoAddPolicy()
+)
+
+Connect
+
+ssh.connect(
+    hostname="192.168.1.20",
+    username="ubuntu",
+    password="mypassword"
+)
+
+Close connection
+
+ssh.close()
+Example 2: Execute Linux Command
+import paramiko
+
+ssh = paramiko.SSHClient()
+
+ssh.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+
+ssh.connect(
+    hostname="192.168.1.20",
+    username="ubuntu",
+    password="mypassword"
+)
+
+stdin, stdout, stderr = ssh.exec_command("hostname")
+
+print(stdout.read().decode())
+
+ssh.close()
+
+Output
+
+server01
+Example 3: Check Disk Space
+stdin, stdout, stderr = ssh.exec_command("df -h")
+
+print(stdout.read().decode())
+
+Output
+
+Filesystem      Size Used Avail Use%
+/dev/sda1        50G  20G  28G 42%
+Example 4: Check Memory
+stdin, stdout, stderr = ssh.exec_command("free -m")
+
+print(stdout.read().decode())
+
+Output
+
+Mem: 2048 1500 548
+Example 5: List Files
+stdin, stdout, stderr = ssh.exec_command("ls -l")
+
+print(stdout.read().decode())
+Example 6: Restart Service
+stdin, stdout, stderr = ssh.exec_command(
+    "sudo systemctl restart nginx"
+)
+Example 7: Read Error Output
+stdin, stdout, stderr = ssh.exec_command("abcd")
+
+print(stderr.read().decode())
+
+Output
+
+command not found
+Example 8: Execute Multiple Commands
+commands = [
+    "hostname",
+    "uptime",
+    "free -m",
+    "df -h"
+]
+
+for cmd in commands:
+
+    stdin, stdout, stderr = ssh.exec_command(cmd)
+
+    print("Command:", cmd)
+    print(stdout.read().decode())
+Upload File Using SFTP
+
+Suppose
+
+Local file
+
+C:\Scripts\test.py
+
+Upload to
+
+/home/ubuntu/test.py
+import paramiko
+
+ssh = paramiko.SSHClient()
+
+ssh.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+
+ssh.connect(
+    hostname="192.168.1.20",
+    username="ubuntu",
+    password="mypassword"
+)
+
+sftp = ssh.open_sftp()
+
+sftp.put(
+    "test.py",
+    "/home/ubuntu/test.py"
+)
+
+sftp.close()
+ssh.close()
+Download File
+sftp.get(
+    "/home/ubuntu/log.txt",
+    "log.txt"
+)
+SSH Using Private Key (Recommended)
+
+Instead of a password
+
+id_rsa
+import paramiko
+
+key = paramiko.RSAKey.from_private_key_file(
+    "id_rsa"
+)
+
+ssh = paramiko.SSHClient()
+
+ssh.set_missing_host_key_policy(
+    paramiko.AutoAddPolicy()
+)
+
+ssh.connect(
+    hostname="192.168.1.20",
+    username="ubuntu",
+    pkey=key
+)
+Real DevOps Example
+
+Check disk usage on multiple servers.
+
+import paramiko
+
+servers = [
+    "192.168.1.10",
+    "192.168.1.11",
+    "192.168.1.12"
+]
+
+for server in servers:
+
+    ssh = paramiko.SSHClient()
+
+    ssh.set_missing_host_key_policy(
+        paramiko.AutoAddPolicy()
+    )
+
+    ssh.connect(
+        hostname=server,
+        username="ubuntu",
+        password="password"
+    )
+
+    stdin, stdout, stderr = ssh.exec_command("df -h")
+
+    print("=" * 40)
+    print(server)
+    print(stdout.read().decode())
+
+    ssh.close()
+
+This is useful for monitoring multiple servers.
+
+Real Example: Check Service Status
+stdin, stdout, stderr = ssh.exec_command(
+    "systemctl status nginx"
+)
+
+print(stdout.read().decode())
+Read Log File
+stdin, stdout, stderr = ssh.exec_command(
+    "cat /var/log/syslog"
+)
+
+print(stdout.read().decode())
+Paramiko with Functions
+import paramiko
+
+def run_command(host, user, password, command):
+
+    ssh = paramiko.SSHClient()
+
+    ssh.set_missing_host_key_policy(
+        paramiko.AutoAddPolicy()
+    )
+
+    ssh.connect(
+        hostname=host,
+        username=user,
+        password=password
+    )
+
+    stdin, stdout, stderr = ssh.exec_command(command)
+
+    result = stdout.read().decode()
+
+    ssh.close()
+
+    return result
+
+
+output = run_command(
+    "192.168.1.20",
+    "ubuntu",
+    "password",
+    "hostname"
+)
+
+print(output)
+Exception Handling
+import paramiko
+
+try:
+
+    ssh = paramiko.SSHClient()
+
+    ssh.set_missing_host_key_policy(
+        paramiko.AutoAddPolicy()
+    )
+
+    ssh.connect(
+        hostname="192.168.1.20",
+        username="ubuntu",
+        password="wrongpassword"
+    )
+
+except paramiko.AuthenticationException:
+
+    print("Authentication Failed")
+
+except Exception as e:
+
+    print(e)
+
+finally:
+
+    ssh.close()
+Interview Questions
+1. What is Paramiko?
+
+A Python library used to connect to remote systems securely over SSH.
+
+2. What protocols does Paramiko support?
+SSH
+SFTP
+SCP (via additional libraries like scp)
+3. What is SSHClient()?
+
+It creates an SSH client object used to establish a secure connection.
+
+4. Why do we use AutoAddPolicy()?
+
+It automatically accepts the server's host key if it is not already in the client's known hosts. In production, it's safer to verify host keys instead of automatically trusting them.
+
+5. Difference between Password and Key Authentication?
+Password	SSH Key
+Less secure	More secure
+Easy to use	Recommended for production
+Manual	Common in DevOps automation
+6. What does exec_command() return?
+
+It returns three file-like objects:
+
+stdin
+stdout
+stderr
+
+Example:
+
+stdin, stdout, stderr = ssh.exec_command("hostname")
+
+print(stdout.read().decode())
+Common Paramiko Methods
+Method	Description
+connect()	Connect to SSH server
+exec_command()	Run a command on the remote server
+open_sftp()	Open an SFTP session
+put()	Upload a file
+get()	Download a file
+close()	Close the SSH connection
+Where Paramiko is Used
+DevOps: Deploy applications to Linux servers.
+SRE: Monitor CPU, memory, disk usage, and logs across many servers.
+Cloud (AWS, Azure, GCP): Connect to virtual machines (EC2, Azure VMs, Compute Engine).
+Network Automation: Configure routers, switches, and firewalls over SSH.
+Automation Scripts: Execute commands on multiple servers without logging in manually.
+
+
+#############################################################################
+
+es. A common and secure approach is to store your SSH credentials in Windows Credential Manager and retrieve them in Python using the keyring library. This avoids hardcoding passwords in your scripts.
+
+There are two common approaches:
+
+Username + Password (simplest)
+SSH Private Key + Passphrase (recommended for production)
+Architecture
++-----------------------+
+| Windows Credential    |
+| Manager               |
+|-----------------------|
+| ssh_server_username   |
+| ssh_server_password   |
++-----------+-----------+
+            |
+            |
+      keyring library
+            |
+            |
+        Python Script
+            |
+        Paramiko SSH
+            |
+      Linux Server
+Step 1: Install Required Packages
+pip install paramiko keyring
+Step 2: Store Credentials in Windows Credential Manager
+
+You can either use the Windows Credential Manager UI or store them programmatically.
+
+Store Password
+
+Run once:
+
+import keyring
+
+keyring.set_password(
+    "LinuxSSH",
+    "ubuntu",
+    "MyPassword123"
+)
+
+Here:
+
+Service Name = LinuxSSH
+Username = ubuntu
+Password = MyPassword123
+Step 3: Retrieve Credentials
+import keyring
+
+username = "ubuntu"
+
+password = keyring.get_password(
+    "LinuxSSH",
+    username
+)
+
+print(password)
+
+Output
+
+MyPassword123
+Step 4: Connect Using Paramiko
+import keyring
+import paramiko
+
+HOST = "192.168.1.20"
+USERNAME = "ubuntu"
+
+password = keyring.get_password(
+    "LinuxSSH",
+    USERNAME
+)
+
+ssh = paramiko.SSHClient()
+ssh.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+
+ssh.connect(
+    hostname=HOST,
+    username=USERNAME,
+    password=password
+)
+
+stdin, stdout, stderr = ssh.exec_command("hostname")
+
+print(stdout.read().decode())
+
+ssh.close()
+Using Multiple Servers
+
+Store passwords like this:
+
+Service	Username	Password
+LinuxServer1	ubuntu	password1
+LinuxServer2	ec2-user	password2
+LinuxServer3	admin	password3
+
+Retrieve dynamically:
+
+import keyring
+
+server = "LinuxServer1"
+username = "ubuntu"
+
+password = keyring.get_password(
+    server,
+    username
+)
+Better Design
+
+Create a configuration dictionary.
+
+servers = {
+    "dev": {
+        "host": "192.168.1.10",
+        "credential": "LinuxServer1",
+        "username": "ubuntu"
+    },
+    "qa": {
+        "host": "192.168.1.20",
+        "credential": "LinuxServer2",
+        "username": "ubuntu"
+    },
+    "prod": {
+        "host": "192.168.1.30",
+        "credential": "LinuxServer3",
+        "username": "ec2-user"
+    }
+}
+
+Use it:
+
+server = servers["dev"]
+
+password = keyring.get_password(
+    server["credential"],
+    server["username"]
+)
+
+ssh.connect(
+    hostname=server["host"],
+    username=server["username"],
+    password=password
+)
+Using SSH Private Key (Recommended)
+
+Instead of storing passwords, store:
+
+SSH Key Passphrase
+Private key path
+
+Example:
+
+Credential Name : SSHKey
+Username        : ubuntu
+Password        : KeyPassphrase
+
+Python:
+
+import keyring
+import paramiko
+
+passphrase = keyring.get_password(
+    "SSHKey",
+    "ubuntu"
+)
+
+key = paramiko.RSAKey.from_private_key_file(
+    r"C:\Users\Shailesh\.ssh\id_rsa",
+    password=passphrase
+)
+
+ssh = paramiko.SSHClient()
+
+ssh.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+
+ssh.connect(
+    hostname="192.168.1.20",
+    username="ubuntu",
+    pkey=key
+)
+
+This is more secure than password authentication.
+
+Using Windows Credential Manager Directly (pywin32)
+
+If you don't want to use keyring, you can directly access the Windows Credential Manager.
+
+Install:
+
+pip install pywin32
+
+Example:
+
+import win32cred
+
+cred = win32cred.CredRead(
+    "LinuxSSH",
+    win32cred.CRED_TYPE_GENERIC
+)
+
+username = cred["UserName"]
+password = cred["CredentialBlob"].decode("utf-16")
+
+Then connect:
+
+ssh.connect(
+    hostname="192.168.1.20",
+    username=username,
+    password=password
+)
+Production Example
+import keyring
+import paramiko
+
+HOST = "192.168.1.20"
+SERVICE = "LinuxSSH"
+USERNAME = "ubuntu"
+
+password = keyring.get_password(SERVICE, USERNAME)
+
+ssh = paramiko.SSHClient()
+ssh.load_system_host_keys()  # Load trusted host keys
+ssh.set_missing_host_key_policy(paramiko.RejectPolicy())  # Reject unknown hosts
+
+try:
+    ssh.connect(
+        hostname=HOST,
+        username=USERNAME,
+        password=password,
+        timeout=10
+    )
+
+    stdin, stdout, stderr = ssh.exec_command("df -h")
+
+    print(stdout.read().decode())
+
+finally:
+    ssh.close()
+Best Practices
+✅ Store secrets in Windows Credential Manager, not in source code.
+✅ Prefer SSH key authentication over passwords.
+✅ Use load_system_host_keys() and RejectPolicy() in production instead of AutoAddPolicy(), so your script verifies the server's identity.
+✅ Keep server hostnames, ports, and usernames in a configuration file (JSON/YAML), while keeping only the secrets in Credential Manager.
+✅ Add exception handling for authentication failures, connection timeouts, and missing credentials.
+Interview Question
+
+Q: Why use Windows Credential Manager with Paramiko?
+
+Answer: It securely stores SSH credentials outside the application code, eliminating hardcoded passwords, improving security, and simplifying credential management. The Python application retrieves the credentials at runtime using libraries such as keyring or pywin32 and passes them to Paramiko for authentication. This approach is commonly used in enterprise Windows automation environments.
