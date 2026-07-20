@@ -1,0 +1,475 @@
+the requests module is one of the most important third-party Python libraries.
+
+Unlike modules such as json, csv, and sqlite3, requests is not built into Python. You need to install it first.
+
+pip install requests
+
+Verify the installation:
+
+import requests
+
+print(requests.__version__)
+What is the requests Module?
+
+The requests module is used to:
+
+Call REST APIs
+Download files
+Send HTTP requests
+Upload files
+Authenticate users
+Communicate with cloud services (Azure, AWS, GCP)
+Integrate with web applications
+
+It is the standard library for making HTTP requests in Python.
+
+How HTTP Works
+Python Script
+      │
+      ▼
+requests Module
+      │
+      ▼
+HTTP Request
+      │
+      ▼
+Web Server / REST API
+      │
+      ▼
+HTTP Response
+      │
+      ▼
+Python Program
+Common HTTP Methods
+Method	Purpose	Example
+GET	Retrieve data	Get employee details
+POST	Create new data	Create an employee
+PUT	Replace existing data	Update an employee
+PATCH	Partially update data	Update employee salary
+DELETE	Delete data	Delete an employee
+First GET Request
+import requests
+
+url = "https://jsonplaceholder.typicode.com/users"
+
+response = requests.get(url)
+
+print(response.status_code)
+print(response.text)
+
+Output
+
+200
+[
+   {
+      "id":1,
+      "name":"Leanne Graham"
+   }
+]
+Response Object
+import requests
+
+response = requests.get(
+    "https://jsonplaceholder.typicode.com/users"
+)
+
+print(response.status_code)
+print(response.reason)
+print(response.headers)
+print(response.text)
+
+Example Output
+
+Status : 200
+Reason : OK
+Headers: {...}
+Body   : JSON Response
+Convert JSON Response to Python Dictionary
+
+Instead of reading raw JSON:
+
+print(response.text)
+
+Use
+
+import requests
+
+response = requests.get(
+    "https://jsonplaceholder.typicode.com/users"
+)
+
+data = response.json()
+
+print(type(data))
+
+Output
+
+<class 'list'>
+Read JSON Data
+import requests
+
+response = requests.get(
+    "https://jsonplaceholder.typicode.com/users"
+)
+
+users = response.json()
+
+for user in users:
+    print(user["name"])
+
+Output
+
+Leanne Graham
+Ervin Howell
+...
+GET with Parameters
+
+Suppose the API accepts query parameters.
+
+https://api.example.com/users?id=5
+
+Python
+
+import requests
+
+params = {
+    "id": 5
+}
+
+response = requests.get(
+    "https://api.example.com/users",
+    params=params
+)
+
+print(response.url)
+
+Output
+
+https://api.example.com/users?id=5
+POST Request
+import requests
+
+employee = {
+    "name": "John",
+    "department": "IT",
+    "salary": 70000
+}
+
+response = requests.post(
+    "https://jsonplaceholder.typicode.com/posts",
+    json=employee
+)
+
+print(response.status_code)
+print(response.json())
+
+Output
+
+201
+PUT Request
+import requests
+
+employee = {
+    "id": 1,
+    "name": "John",
+    "salary": 90000
+}
+
+response = requests.put(
+    "https://jsonplaceholder.typicode.com/posts/1",
+    json=employee
+)
+
+print(response.status_code)
+PATCH Request
+import requests
+
+data = {
+    "salary": 90000
+}
+
+response = requests.patch(
+    "https://jsonplaceholder.typicode.com/posts/1",
+    json=data
+)
+
+print(response.status_code)
+DELETE Request
+import requests
+
+response = requests.delete(
+    "https://jsonplaceholder.typicode.com/posts/1"
+)
+
+print(response.status_code)
+
+Output
+
+200
+Custom Headers
+import requests
+
+headers = {
+    "User-Agent": "Python Application"
+}
+
+response = requests.get(
+    "https://jsonplaceholder.typicode.com/users",
+    headers=headers
+)
+Authentication (Basic)
+import requests
+
+response = requests.get(
+    "https://example.com/api",
+    auth=("username", "password")
+)
+Bearer Token Authentication
+import requests
+
+headers = {
+    "Authorization": "Bearer YOUR_ACCESS_TOKEN"
+}
+
+response = requests.get(
+    "https://api.example.com/employees",
+    headers=headers
+)
+
+This is commonly used with cloud services and enterprise APIs.
+
+Download a File
+import requests
+
+url = "https://example.com/report.pdf"
+
+response = requests.get(url)
+
+with open("report.pdf", "wb") as file:
+    file.write(response.content)
+
+response.content contains binary data.
+
+Upload a File
+import requests
+
+files = {
+    "file": open("report.pdf", "rb")
+}
+
+response = requests.post(
+    "https://example.com/upload",
+    files=files
+)
+Timeout
+
+Never allow requests to wait forever.
+
+import requests
+
+response = requests.get(
+    "https://api.example.com/users",
+    timeout=10
+)
+
+The request fails if the server does not respond within 10 seconds.
+
+Handle Errors
+import requests
+
+try:
+    response = requests.get(
+        "https://api.example.com/users",
+        timeout=5
+    )
+
+    response.raise_for_status()
+
+    print(response.json())
+
+except requests.exceptions.Timeout:
+    print("Request timed out")
+
+except requests.exceptions.ConnectionError:
+    print("Cannot connect")
+
+except requests.exceptions.HTTPError as err:
+    print(err)
+Real-Time Example 1: API → CSV
+import csv
+import requests
+
+response = requests.get(
+    "https://jsonplaceholder.typicode.com/users"
+)
+
+users = response.json()
+
+with open("users.csv", "w", newline="") as file:
+
+    writer = csv.writer(file)
+
+    writer.writerow(["ID", "Name", "Email"])
+
+    for user in users:
+        writer.writerow([
+            user["id"],
+            user["name"],
+            user["email"]
+        ])
+Real-Time Example 2: API → SQLite
+import requests
+import sqlite3
+
+conn = sqlite3.connect("company.db")
+
+cursor = conn.cursor()
+
+response = requests.get(
+    "https://jsonplaceholder.typicode.com/users"
+)
+
+users = response.json()
+
+for user in users:
+
+    cursor.execute("""
+    INSERT INTO Employees(EmpID, Name)
+    VALUES (?, ?)
+    """,
+    (
+        user["id"],
+        user["name"]
+    ))
+
+conn.commit()
+conn.close()
+Real-Time Example 3: API → SQL Server (pyodbc)
+import requests
+import pyodbc
+
+conn = pyodbc.connect(
+    "DRIVER={ODBC Driver 17 for SQL Server};"
+    "SERVER=localhost;"
+    "DATABASE=CompanyDB;"
+    "Trusted_Connection=yes;"
+)
+
+cursor = conn.cursor()
+
+response = requests.get(
+    "https://jsonplaceholder.typicode.com/users"
+)
+
+users = response.json()
+
+for user in users:
+
+    cursor.execute("""
+    INSERT INTO Employees(EmpID, Name)
+    VALUES (?, ?)
+    """,
+    (
+        user["id"],
+        user["name"]
+    ))
+
+conn.commit()
+conn.close()
+
+This is a common ETL pattern used in enterprise applications.
+
+requests vs urllib
+Feature	requests	urllib
+Easy API	✅	❌
+JSON Support	✅	Manual
+Authentication	✅	More complex
+File Upload	✅	More code
+Error Handling	✅	Basic
+Widely Used	✅	Less common
+Common Methods
+Method	Purpose
+get()	Retrieve data
+post()	Create data
+put()	Replace data
+patch()	Partially update data
+delete()	Delete data
+json()	Parse JSON response
+raise_for_status()	Raise an exception for HTTP errors
+Common Status Codes
+Code	Meaning
+200	OK
+201	Created
+204	No Content
+400	Bad Request
+401	Unauthorized
+403	Forbidden
+404	Not Found
+500	Internal Server Error
+Common Interview Questions
+What is the requests module used for?
+What is the difference between response.text and response.json()?
+Why should you use timeout in HTTP requests?
+How do you send query parameters in a GET request?
+How do you send JSON data in a POST request?
+How do you authenticate using a Bearer token?
+What does raise_for_status() do?
+How do you handle network errors and timeouts?
+What is the difference between PUT and PATCH?
+Why is requests preferred over urllib?
+Best Practices
+Always specify a timeout.
+Check response.status_code or call response.raise_for_status().
+Wrap requests in try...except blocks to handle connection issues gracefully.
+Use response.json() only when the server returns JSON.
+Store API keys and Bearer tokens in environment variables or a secrets manager—never hard-code them.
+Reuse connections with requests.Session() when making many requests to the same server.
+
+Example:
+
+import requests
+
+with requests.Session() as session:
+    session.headers.update({"User-Agent": "MyApp/1.0"})
+
+    response = session.get(
+        "https://jsonplaceholder.typicode.com/users",
+        timeout=10
+    )
+
+    response.raise_for_status()
+
+    print(response.json())
+Enterprise Use Cases
+
+As a Python developer or DevOps engineer, you'll use requests for:
+
+Calling REST APIs
+Integrating with Azure, AWS, and GCP services
+Monitoring application health endpoints
+Downloading reports and artifacts
+Uploading files
+Building ETL pipelines (API → Database)
+CI/CD automation
+Infrastructure management APIs
+Sending notifications (Slack, Teams, email gateways)
+Mini Project: API → JSON → SQLite → CSV
+
+This project combines several modules you've already learned (requests, json, sqlite3, and csv).
+
+Workflow
+REST API
+     │
+     ▼
+requests.get()
+     │
+     ▼
+JSON Response
+     │
+     ▼
+Store in SQLite
+     │
+     ▼
+Export to CSV
+
+This is a practical enterprise integration pattern commonly used for reporting, data synchronization, and automation tasks.
