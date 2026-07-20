@@ -1,0 +1,326 @@
+What is the CSV Module?
+
+The csv module is a built-in Python library used to:
+
+Read CSV files
+Write CSV files
+Update CSV files
+Convert CSV rows into dictionaries
+Handle different delimiters (comma, tab, pipe)
+Import/Export data between applications
+
+No installation required.
+
+import csv
+What is a CSV File?
+
+Example employees.csv
+
+EmpID,Name,Department,Salary
+101,John,IT,70000
+102,Alice,HR,55000
+103,Bob,Finance,65000
+104,David,IT,75000
+
+Each line represents one record.
+
+Reading CSV File
+Example 1: Read Every Row
+import csv
+
+with open("employees.csv", "r") as file:
+    reader = csv.reader(file)
+
+    for row in reader:
+        print(row)
+
+Output
+
+['EmpID', 'Name', 'Department', 'Salary']
+['101', 'John', 'IT', '70000']
+['102', 'Alice', 'HR', '55000']
+['103', 'Bob', 'Finance', '65000']
+['104', 'David', 'IT', '75000']
+Explanation
+csv.reader(file)
+
+Creates an iterator.
+
+Each row is returned as a list.
+
+Skip Header
+
+Usually we don't need the header.
+
+import csv
+
+with open("employees.csv", "r") as file:
+    reader = csv.reader(file)
+
+    next(reader)
+
+    for row in reader:
+        print(row)
+
+Output
+
+['101', 'John', 'IT', '70000']
+['102', 'Alice', 'HR', '55000']
+['103', 'Bob', 'Finance', '65000']
+['104', 'David', 'IT', '75000']
+Access Individual Columns
+import csv
+
+with open("employees.csv", "r") as file:
+    reader = csv.reader(file)
+
+    next(reader)
+
+    for row in reader:
+        print("Employee:", row[1])
+        print("Department:", row[2])
+        print("Salary:", row[3])
+
+Output
+
+Employee: John
+Department: IT
+Salary: 70000
+Read CSV as Dictionary
+
+Much easier.
+
+import csv
+
+with open("employees.csv") as file:
+    reader = csv.DictReader(file)
+
+    for row in reader:
+        print(row)
+
+Output
+
+{'EmpID':'101','Name':'John','Department':'IT','Salary':'70000'}
+
+Access values
+
+import csv
+
+with open("employees.csv") as file:
+    reader = csv.DictReader(file)
+
+    for row in reader:
+        print(row["Name"], row["Salary"])
+
+Output
+
+John 70000
+Alice 55000
+Bob 65000
+David 75000
+Writing CSV File
+import csv
+
+data = [
+    ["EmpID","Name","Department","Salary"],
+    [101,"John","IT",70000],
+    [102,"Alice","HR",55000]
+]
+
+with open("output.csv","w",newline="") as file:
+    writer = csv.writer(file)
+
+    writer.writerows(data)
+
+Creates
+
+EmpID,Name,Department,Salary
+101,John,IT,70000
+102,Alice,HR,55000
+Write One Row
+import csv
+
+with open("employees.csv","a",newline="") as file:
+
+    writer = csv.writer(file)
+
+    writer.writerow([105,"Steve","Sales",60000])
+
+Result
+
+101 John IT
+102 Alice HR
+103 Bob Finance
+104 David IT
+105 Steve Sales
+Write Dictionary
+import csv
+
+fields = ["EmpID","Name","Department","Salary"]
+
+rows = [
+    {
+        "EmpID":101,
+        "Name":"John",
+        "Department":"IT",
+        "Salary":70000
+    },
+    {
+        "EmpID":102,
+        "Name":"Alice",
+        "Department":"HR",
+        "Salary":55000
+    }
+]
+
+with open("emp.csv","w",newline="") as file:
+
+    writer = csv.DictWriter(file,fieldnames=fields)
+
+    writer.writeheader()
+
+    writer.writerows(rows)
+Filter Records
+
+Suppose only IT employees.
+
+import csv
+
+with open("employees.csv") as file:
+
+    reader = csv.DictReader(file)
+
+    for row in reader:
+
+        if row["Department"] == "IT":
+            print(row)
+
+Output
+
+John
+David
+Calculate Total Salary
+import csv
+
+total = 0
+
+with open("employees.csv") as file:
+
+    reader = csv.DictReader(file)
+
+    for row in reader:
+        total += int(row["Salary"])
+
+print(total)
+
+Output
+
+265000
+Search Employee
+import csv
+
+empid = "103"
+
+with open("employees.csv") as file:
+
+    reader = csv.DictReader(file)
+
+    for row in reader:
+
+        if row["EmpID"] == empid:
+            print(row)
+
+Output
+
+Bob Finance 65000
+Real-Time Example (CSV → SQL Database)
+
+Suppose your CSV contains employee IDs:
+
+EmpID
+101
+102
+103
+104
+
+You want to:
+
+Read each employee ID from the CSV.
+Query a SQL database using ODBC.
+Fetch employee details.
+Save the results to a new CSV.
+import csv
+import pyodbc
+
+conn = pyodbc.connect(
+    "DRIVER={ODBC Driver 17 for SQL Server};"
+    "SERVER=localhost;"
+    "DATABASE=CompanyDB;"
+    "Trusted_Connection=yes;"
+)
+
+cursor = conn.cursor()
+
+with open("emp_ids.csv") as infile, open("employee_details.csv", "w", newline="") as outfile:
+
+    reader = csv.DictReader(infile)
+
+    writer = csv.writer(outfile)
+
+    writer.writerow(["EmpID", "Name", "Department", "Salary"])
+
+    for row in reader:
+
+        empid = row["EmpID"]
+
+        cursor.execute(
+            """
+            SELECT Name, Department, Salary
+            FROM Employees
+            WHERE EmpID = ?
+            """,
+            empid
+        )
+
+        result = cursor.fetchone()
+
+        if result:
+            writer.writerow([empid, result.Name, result.Department, result.Salary])
+
+conn.close()
+
+This pattern is commonly used in enterprise ETL jobs and automation scripts.
+
+Common Parameters
+Function	Purpose
+csv.reader()	Read rows as lists
+csv.writer()	Write rows
+csv.DictReader()	Read rows as dictionaries
+csv.DictWriter()	Write dictionaries
+writer.writerow()	Write a single row
+writer.writerows()	Write multiple rows
+next(reader)	Skip the header
+`delimiter="	"`
+newline=""	Prevent blank lines when writing on Windows
+Common Interview Questions
+What is the difference between csv.reader() and csv.DictReader()?
+Why do we use newline="" while writing CSV files?
+How do you skip the header row?
+How do you append data to an existing CSV file?
+How do you handle CSV files with a custom delimiter (such as ; or |)?
+How can you read a CSV file and insert its data into a SQL database?
+What are the advantages of using DictReader over reader?
+How do you process very large CSV files without loading the entire file into memory?
+Best Practices
+Use with open(...) so files are automatically closed.
+Prefer csv.DictReader() when working with named columns—it makes code more readable and less error-prone.
+Convert numeric fields (e.g., salary) from strings to int or float before calculations.
+Always use newline="" when writing CSV files to avoid extra blank lines on Windows.
+Handle exceptions such as FileNotFoundError and malformed CSV data in production code.
+
+Since you're preparing for Python development and database automation, the next logical topics are:
+
+Python + JSON module (working with APIs and configuration files),
+Python + os and pathlib (cross-platform file handling),
+Python + pyodbc (advanced SQL Server operations with transactions and parameterized queries),
+CSV vs Pandas—when to use the built-in csv module and when pandas is the better choice.
