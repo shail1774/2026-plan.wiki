@@ -1,0 +1,425 @@
+the YAML module is one of the most important libraries you'll use.
+
+YAML is heavily used in:
+
+Kubernetes manifests (deployment.yaml, service.yaml)
+Docker Compose (docker-compose.yml)
+Ansible Playbooks
+GitHub Actions
+Azure DevOps Pipelines
+Configuration files
+CI/CD automation
+
+Unlike json, YAML is not built into Python. The most common library is PyYAML.
+
+Install it using:
+
+pip install pyyaml
+
+Import it:
+
+import yaml
+What is YAML?
+
+YAML stands for:
+
+YAML Ain't Markup Language
+
+It is a human-readable data serialization format.
+
+Example
+
+employee:
+  empid: 101
+  name: John
+  department: IT
+  salary: 70000
+
+YAML is easier to read than JSON.
+
+JSON version
+
+{
+    "employee": {
+        "empid": 101,
+        "name": "John",
+        "department": "IT",
+        "salary": 70000
+    }
+}
+Why YAML?
+
+YAML is preferred because it:
+
+Is easy to read
+Uses indentation instead of braces
+Supports comments
+Supports nested structures
+Is widely used in DevOps tools
+YAML Data Types
+YAML	Python
+Mapping	dict
+Sequence	list
+String	str
+Integer	int
+Float	float
+Boolean	bool
+Null	None
+
+Example
+
+name: John
+age: 30
+skills:
+  - Python
+  - SQL
+  - Linux
+active: true
+
+Python
+
+{
+    "name": "John",
+    "age": 30,
+    "skills": ["Python", "SQL", "Linux"],
+    "active": True
+}
+Read YAML File
+
+Example
+
+employee.yaml
+
+EmpID: 101
+Name: John
+Department: IT
+Salary: 70000
+
+Python
+
+import yaml
+
+with open("employee.yaml") as file:
+    employee = yaml.safe_load(file)
+
+print(employee)
+
+Output
+
+{
+ 'EmpID':101,
+ 'Name':'John',
+ 'Department':'IT',
+ 'Salary':70000
+}
+Access Values
+import yaml
+
+with open("employee.yaml") as file:
+    employee = yaml.safe_load(file)
+
+print(employee["Name"])
+print(employee["Salary"])
+
+Output
+
+John
+70000
+Write YAML File
+import yaml
+
+employee = {
+    "EmpID":101,
+    "Name":"Alice",
+    "Department":"HR",
+    "Salary":55000
+}
+
+with open("employee.yaml","w") as file:
+    yaml.dump(employee,file)
+
+Generated file
+
+Department: HR
+EmpID: 101
+Name: Alice
+Salary: 55000
+Pretty YAML Output
+import yaml
+
+employee = {
+    "Name":"John",
+    "Department":"IT",
+    "Salary":70000
+}
+
+print(yaml.dump(employee, sort_keys=False))
+
+Output
+
+Name: John
+Department: IT
+Salary: 70000
+
+sort_keys=False preserves insertion order.
+
+YAML List
+employees:
+  - EmpID: 101
+    Name: John
+
+  - EmpID: 102
+    Name: Alice
+
+  - EmpID: 103
+    Name: Bob
+
+Python
+
+import yaml
+
+with open("employees.yaml") as file:
+    data = yaml.safe_load(file)
+
+for emp in data["employees"]:
+    print(emp["Name"])
+
+Output
+
+John
+Alice
+Bob
+Nested YAML
+Employee:
+  Name: John
+  Address:
+    City: Mumbai
+    State: Maharashtra
+
+Python
+
+import yaml
+
+with open("employee.yaml") as file:
+    data = yaml.safe_load(file)
+
+print(data["Employee"]["Address"]["City"])
+
+Output
+
+Mumbai
+Update YAML
+import yaml
+
+with open("employee.yaml") as file:
+    employee = yaml.safe_load(file)
+
+employee["Salary"] = 90000
+
+with open("employee.yaml","w") as file:
+    yaml.dump(employee,file)
+Add New Field
+employee["Email"] = "john@example.com"
+
+Result
+
+EmpID: 101
+Name: John
+Email: john@example.com
+Salary: 90000
+Delete Field
+del employee["Salary"]
+Convert Dictionary to YAML String
+import yaml
+
+employee = {
+    "Name":"John",
+    "Salary":70000
+}
+
+yaml_text = yaml.dump(employee)
+
+print(yaml_text)
+Convert YAML String to Dictionary
+import yaml
+
+text = """
+Name: John
+Salary: 70000
+"""
+
+employee = yaml.safe_load(text)
+
+print(employee)
+Real-Time Example 1: Kubernetes Deployment
+
+deployment.yaml
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: nginx
+
+spec:
+  replicas: 3
+
+Python
+
+import yaml
+
+with open("deployment.yaml") as file:
+    deployment = yaml.safe_load(file)
+
+print(deployment["kind"])
+print(deployment["spec"]["replicas"])
+
+Output
+
+Deployment
+3
+Real-Time Example 2: Docker Compose
+
+docker-compose.yaml
+
+services:
+  web:
+    image: nginx
+    ports:
+      - "80:80"
+
+Python
+
+import yaml
+
+with open("docker-compose.yaml") as file:
+    compose = yaml.safe_load(file)
+
+print(compose["services"]["web"]["image"])
+
+Output
+
+nginx
+Real-Time Example 3: Application Configuration
+
+config.yaml
+
+database:
+  server: localhost
+  database: CompanyDB
+
+logging:
+  level: INFO
+
+Python
+
+import yaml
+
+with open("config.yaml") as file:
+    config = yaml.safe_load(file)
+
+print(config["database"]["server"])
+
+Output
+
+localhost
+Real-Time Example 4: YAML → SQLite
+import yaml
+import sqlite3
+
+conn = sqlite3.connect("company.db")
+cursor = conn.cursor()
+
+with open("employees.yaml") as file:
+    data = yaml.safe_load(file)
+
+for emp in data["employees"]:
+
+    cursor.execute("""
+    INSERT INTO Employees
+    VALUES (?,?,?,?)
+    """,
+    (
+        emp["EmpID"],
+        emp["Name"],
+        emp["Department"],
+        emp["Salary"]
+    ))
+
+conn.commit()
+conn.close()
+YAML vs JSON
+Feature	YAML	JSON
+Human Readable	✅ Excellent	Good
+Comments	✅ Yes	❌ No
+Braces Required	❌ No	✅ Yes
+DevOps Support	✅ Extensive	Limited
+API Data Exchange	Less common	✅ Standard
+Kubernetes	✅ Yes	❌ Rare
+Common PyYAML Functions
+Function	Purpose
+yaml.safe_load()	Read YAML safely
+yaml.dump()	Convert Python object to YAML
+yaml.safe_load_all()	Read multiple YAML documents
+yaml.dump_all()	Write multiple YAML documents
+
+Why safe_load()?
+Use safe_load() instead of load() because it only constructs standard Python objects and avoids executing arbitrary Python objects embedded in untrusted YAML.
+
+Common Interview Questions
+What is YAML?
+What is the difference between YAML and JSON?
+Why should you use yaml.safe_load() instead of yaml.load()?
+How do you read a YAML configuration file?
+How do you convert a Python dictionary to YAML?
+How do you parse nested YAML?
+Why is YAML widely used in Kubernetes?
+What are the advantages of YAML over JSON for configuration files?
+Best Practices
+Always use yaml.safe_load() when reading YAML from files or external sources.
+Keep indentation consistent (YAML is indentation-sensitive).
+Use spaces instead of tabs.
+Store configuration values (database names, ports, feature flags) in YAML instead of hard-coding them.
+Validate that expected keys exist before accessing them.
+
+Example:
+
+server = config.get("database", {}).get("server", "localhost")
+Enterprise Use Cases
+
+As a Python developer or DevOps engineer, you'll use YAML for:
+
+Kubernetes manifests
+Docker Compose files
+Ansible playbooks
+GitHub Actions workflows
+Azure DevOps pipelines
+CI/CD configuration
+Application configuration files
+Infrastructure as Code (IaC)
+Mini Project: Update Kubernetes Replica Count
+
+Suppose you have a Kubernetes deployment:
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: my-app
+spec:
+  replicas: 3
+
+Python script:
+
+import yaml
+
+with open("deployment.yaml") as file:
+    deployment = yaml.safe_load(file)
+
+deployment["spec"]["replicas"] = 5
+
+with open("deployment.yaml", "w") as file:
+    yaml.dump(deployment, file, sort_keys=False)
+
+print("Replica count updated successfully.")
+
+This type of automation is common in CI/CD pipelines where deployment configurations are updated before release.
