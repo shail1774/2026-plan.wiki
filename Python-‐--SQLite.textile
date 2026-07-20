@@ -1,0 +1,432 @@
+the sqlite3 module is one of the most important database modules to learn.
+
+SQLite is a serverless, lightweight relational database built into Python. Unlike SQL Server, MySQL, or PostgreSQL, SQLite stores the entire database in a single file and does not require a separate database server.
+
+Python includes the sqlite3 module by default, so no installation is required.
+
+import sqlite3
+What is SQLite?
+
+SQLite is:
+
+Lightweight
+Fast
+Serverless
+Self-contained
+ACID-compliant (supports transactions)
+
+The database is simply a file.
+
+Example:
+
+company.db
+Why Use SQLite?
+
+SQLite is commonly used for:
+
+Learning SQL
+Desktop applications
+Local applications
+Testing
+Offline applications
+Prototyping before moving to SQL Server or PostgreSQL
+SQLite Architecture
+Python Program
+      │
+      ▼
+sqlite3 Module
+      │
+      ▼
+company.db
+
+No database server is required.
+
+Step 1: Create Database
+import sqlite3
+
+conn = sqlite3.connect("company.db")
+
+print("Database Created")
+
+conn.close()
+
+If company.db does not exist, SQLite automatically creates it.
+
+Step 2: Create Table
+import sqlite3
+
+conn = sqlite3.connect("company.db")
+
+cursor = conn.cursor()
+
+cursor.execute("""
+CREATE TABLE Employees(
+    EmpID INTEGER PRIMARY KEY,
+    Name TEXT,
+    Department TEXT,
+    Salary REAL
+)
+""")
+
+conn.commit()
+
+conn.close()
+Explanation
+connect() → Opens the database.
+cursor() → Executes SQL statements.
+execute() → Runs SQL.
+commit() → Saves changes permanently.
+close() → Closes the connection.
+Step 3: Insert One Record
+import sqlite3
+
+conn = sqlite3.connect("company.db")
+
+cursor = conn.cursor()
+
+cursor.execute("""
+INSERT INTO Employees
+VALUES (101,'John','IT',70000)
+""")
+
+conn.commit()
+
+conn.close()
+Step 4: Insert Multiple Records
+import sqlite3
+
+conn = sqlite3.connect("company.db")
+
+cursor = conn.cursor()
+
+employees = [
+    (102,'Alice','HR',55000),
+    (103,'Bob','Finance',65000),
+    (104,'David','IT',75000)
+]
+
+cursor.executemany("""
+INSERT INTO Employees
+VALUES (?,?,?,?)
+""", employees)
+
+conn.commit()
+
+conn.close()
+Why ? Placeholders?
+
+They create parameterized queries, which help prevent SQL injection and automatically handle data formatting.
+
+Step 5: Fetch All Records
+import sqlite3
+
+conn = sqlite3.connect("company.db")
+
+cursor = conn.cursor()
+
+cursor.execute("SELECT * FROM Employees")
+
+rows = cursor.fetchall()
+
+for row in rows:
+    print(row)
+
+conn.close()
+
+Output
+
+(101, 'John', 'IT', 70000.0)
+(102, 'Alice', 'HR', 55000.0)
+(103, 'Bob', 'Finance', 65000.0)
+Step 6: Fetch One Record
+cursor.execute("""
+SELECT * FROM Employees
+WHERE EmpID=101
+""")
+
+row = cursor.fetchone()
+
+print(row)
+
+Output
+
+(101, 'John', 'IT', 70000)
+Step 7: Search Employee
+empid = 103
+
+cursor.execute("""
+SELECT *
+FROM Employees
+WHERE EmpID=?
+""", (empid,))
+
+print(cursor.fetchone())
+
+Output
+
+(103,'Bob','Finance',65000)
+Step 8: Update Data
+cursor.execute("""
+UPDATE Employees
+SET Salary=80000
+WHERE EmpID=101
+""")
+
+conn.commit()
+Step 9: Delete Record
+cursor.execute("""
+DELETE FROM Employees
+WHERE EmpID=104
+""")
+
+conn.commit()
+Step 10: Read Column Names
+cursor.execute("SELECT * FROM Employees")
+
+print([column[0] for column in cursor.description])
+
+Output
+
+['EmpID', 'Name', 'Department', 'Salary']
+Using sqlite3.Row for Dictionary-like Access
+import sqlite3
+
+conn = sqlite3.connect("company.db")
+conn.row_factory = sqlite3.Row
+
+cursor = conn.cursor()
+
+cursor.execute("SELECT * FROM Employees")
+
+for row in cursor.fetchall():
+    print(row["Name"], row["Salary"])
+
+conn.close()
+
+Output
+
+John 70000
+Alice 55000
+Bob 65000
+
+This makes code easier to read than using numeric indexes like row[1].
+
+Transactions
+import sqlite3
+
+conn = sqlite3.connect("company.db")
+
+try:
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        INSERT INTO Employees
+        VALUES (105,'Steve','Sales',60000)
+    """)
+
+    conn.commit()
+
+except Exception:
+
+    conn.rollback()
+
+finally:
+
+    conn.close()
+
+If something fails, rollback() undoes all uncommitted changes.
+
+Read Data into a List
+cursor.execute("SELECT Name FROM Employees")
+
+names = [row[0] for row in cursor.fetchall()]
+
+print(names)
+
+Output
+
+['John','Alice','Bob']
+Real-Time Example 1: CSV → SQLite
+import csv
+import sqlite3
+
+conn = sqlite3.connect("company.db")
+cursor = conn.cursor()
+
+with open("employees.csv") as file:
+
+    reader = csv.DictReader(file)
+
+    for row in reader:
+
+        cursor.execute("""
+        INSERT INTO Employees
+        VALUES (?,?,?,?)
+        """,
+        (
+            row["EmpID"],
+            row["Name"],
+            row["Department"],
+            row["Salary"]
+        ))
+
+conn.commit()
+conn.close()
+
+This imports employee data from a CSV file into SQLite.
+
+Real-Time Example 2: JSON → SQLite
+import json
+import sqlite3
+
+conn = sqlite3.connect("company.db")
+cursor = conn.cursor()
+
+with open("employees.json") as file:
+
+    employees = json.load(file)
+
+for emp in employees:
+
+    cursor.execute("""
+        INSERT INTO Employees
+        VALUES (?,?,?,?)
+    """,
+    (
+        emp["EmpID"],
+        emp["Name"],
+        emp["Department"],
+        emp["Salary"]
+    ))
+
+conn.commit()
+conn.close()
+Real-Time Example 3: SQLite → CSV
+import csv
+import sqlite3
+
+conn = sqlite3.connect("company.db")
+
+cursor = conn.cursor()
+
+cursor.execute("SELECT * FROM Employees")
+
+rows = cursor.fetchall()
+
+with open("output.csv","w",newline="") as file:
+
+    writer = csv.writer(file)
+
+    writer.writerow(["EmpID","Name","Department","Salary"])
+
+    writer.writerows(rows)
+
+conn.close()
+SQLite vs SQL Server
+Feature	SQLite	SQL Server
+Installation	No	Yes
+Server Required	No	Yes
+Database	Single file	Database server
+Users & Roles	Limited	Advanced
+Performance	Good for small apps	Enterprise scale
+Transactions	Yes	Yes
+Stored Procedures	No	Yes
+Common sqlite3 Methods
+Method	Purpose
+connect()	Open or create a database
+cursor()	Create a cursor
+execute()	Execute a single SQL statement
+executemany()	Execute SQL for multiple rows
+fetchone()	Return one row
+fetchall()	Return all rows
+commit()	Save changes
+rollback()	Undo uncommitted changes
+close()	Close the connection
+Common Interview Questions
+What is SQLite?
+What is the difference between SQLite and SQL Server?
+Why should you use parameterized queries?
+What is the purpose of commit()?
+What happens if you don't call commit() after an INSERT?
+What is the difference between fetchone() and fetchall()?
+What is a transaction, and why is rollback() useful?
+How do you read rows as dictionaries using sqlite3.Row?
+Best Practices
+Use with sqlite3.connect(...) as conn: to automatically commit (on success) or roll back (on exceptions) and close the connection.
+Always use parameterized queries (?) instead of building SQL with string concatenation.
+Create indexes on frequently searched columns to improve query performance.
+Close cursors and connections when you're done.
+Handle exceptions with try...except for production applications.
+
+Example:
+
+import sqlite3
+
+try:
+    with sqlite3.connect("company.db") as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT * FROM Employees WHERE EmpID = ?",
+            (101,)
+        )
+        print(cursor.fetchone())
+except sqlite3.Error as err:
+    print("Database error:", err)
+Enterprise Use Cases
+
+SQLite is widely used for:
+
+Local application databases
+Desktop software
+Mobile applications (Android uses SQLite extensively)
+Offline data storage
+Test environments
+Small automation tools
+Caching and temporary data
+ETL pipeline staging
+Complete Mini Project: Employee Management System
+
+This combines several concepts:
+
+import sqlite3
+
+with sqlite3.connect("company.db") as conn:
+    cursor = conn.cursor()
+
+    cursor.execute("""
+    CREATE TABLE IF NOT EXISTS Employees(
+        EmpID INTEGER PRIMARY KEY,
+        Name TEXT,
+        Department TEXT,
+        Salary REAL
+    )
+    """)
+
+    cursor.execute("""
+    INSERT OR IGNORE INTO Employees
+    VALUES (101,'John','IT',70000)
+    """)
+
+    cursor.execute("SELECT * FROM Employees")
+
+    for row in cursor.fetchall():
+        print(row)
+
+This project demonstrates:
+
+Creating a database
+Creating a table if it doesn't exist
+Inserting data
+Preventing duplicate primary-key inserts
+Reading and displaying records
+What to Learn Next
+
+To become an enterprise Python developer working with databases, follow this progression:
+
+sqlite3 (local database fundamentals) ✅
+pyodbc (connect to SQL Server)
+SQLAlchemy (Python ORM and database abstraction)
+pandas + SQL (data analysis and ETL)
+FastAPI/Flask + SQLite/SQL Server (build REST APIs backed by databases)
+
+This sequence takes you from basic local databases to production-ready enterprise applications.
