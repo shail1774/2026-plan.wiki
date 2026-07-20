@@ -1,0 +1,402 @@
+the smtplib module is an essential built-in module for sending emails from Python.
+
+It is widely used for:
+
+Sending automated reports
+Alert notifications
+Password reset emails
+Backup success/failure notifications
+CI/CD pipeline notifications
+Monitoring and alerting systems
+
+The smtplib module is built into Python, so no installation is required.
+
+import smtplib
+What is SMTP?
+
+SMTP stands for Simple Mail Transfer Protocol.
+
+It is the standard protocol used to send email over the Internet.
+
+Python Program
+      │
+      ▼
+smtplib
+      │
+      ▼
+SMTP Server
+      │
+      ▼
+Recipient Mailbox
+
+Common SMTP servers:
+
+Provider	SMTP Server	Port
+Gmail	smtp.gmail.com	587 (TLS), 465 (SSL)
+Outlook	smtp.office365.com	587
+Yahoo	smtp.mail.yahoo.com	587
+Basic Steps
+Connect to SMTP server
+Start encryption (TLS)
+Login
+Create email
+Send email
+Close connection
+Example 1: Send Plain Text Email
+import smtplib
+from email.message import EmailMessage
+
+msg = EmailMessage()
+
+msg["Subject"] = "Python Test"
+msg["From"] = "sender@example.com"
+msg["To"] = "receiver@example.com"
+
+msg.set_content("Hello from Python!")
+
+with smtplib.SMTP("smtp.gmail.com", 587) as server:
+
+    server.starttls()
+
+    server.login(
+        "sender@example.com",
+        "APP_PASSWORD"
+    )
+
+    server.send_message(msg)
+
+print("Email Sent Successfully")
+Why Use EmailMessage?
+
+Instead of manually writing email headers, EmailMessage creates properly formatted emails.
+
+from email.message import EmailMessage
+
+It supports:
+
+Subject
+Sender
+Recipient
+HTML
+Attachments
+Images
+Example 2: Multiple Recipients
+from email.message import EmailMessage
+import smtplib
+
+msg = EmailMessage()
+
+msg["Subject"] = "Meeting"
+
+msg["From"] = "sender@example.com"
+
+msg["To"] = "user1@example.com, user2@example.com"
+
+msg.set_content("Meeting at 3 PM")
+
+with smtplib.SMTP("smtp.gmail.com",587) as server:
+
+    server.starttls()
+
+    server.login(
+        "sender@example.com",
+        "APP_PASSWORD"
+    )
+
+    server.send_message(msg)
+Example 3: HTML Email
+from email.message import EmailMessage
+import smtplib
+
+msg = EmailMessage()
+
+msg["Subject"] = "Welcome"
+
+msg["From"] = "sender@example.com"
+
+msg["To"] = "receiver@example.com"
+
+msg.add_alternative("""
+
+<html>
+
+<h1>Welcome</h1>
+
+<p>This is HTML Email.</p>
+
+</html>
+
+""", subtype="html")
+
+The recipient sees formatted content instead of plain text.
+
+Example 4: Send Attachment
+from email.message import EmailMessage
+import smtplib
+
+msg = EmailMessage()
+
+msg["Subject"] = "Monthly Report"
+
+msg["From"] = "sender@example.com"
+
+msg["To"] = "manager@example.com"
+
+msg.set_content("Please find the report attached.")
+
+with open("Sales.xlsx","rb") as file:
+
+    data = file.read()
+
+msg.add_attachment(
+    data,
+    maintype="application",
+    subtype="octet-stream",
+    filename="Sales.xlsx"
+)
+
+with smtplib.SMTP("smtp.gmail.com",587) as server:
+
+    server.starttls()
+
+    server.login(
+        "sender@example.com",
+        "APP_PASSWORD"
+    )
+
+    server.send_message(msg)
+Example 5: SSL Connection
+
+Instead of TLS:
+
+import smtplib
+
+server = smtplib.SMTP_SSL(
+    "smtp.gmail.com",
+    465
+)
+
+SSL starts with an encrypted connection, while TLS upgrades an existing connection to encrypted.
+
+Example 6: CC and BCC
+msg["Cc"] = "team@example.com"
+
+msg["Bcc"] = "audit@example.com"
+
+When using BCC, include those recipients when sending if you're not using send_message()'s automatic handling.
+
+Example 7: Dynamic Subject
+from datetime import date
+
+msg["Subject"] = f"Daily Report {date.today()}"
+
+Output
+
+Daily Report 2026-07-20
+Example 8: Send CSV Report
+import csv
+import smtplib
+from email.message import EmailMessage
+
+msg = EmailMessage()
+
+msg["Subject"] = "Employee Report"
+
+msg["From"] = "sender@example.com"
+
+msg["To"] = "manager@example.com"
+
+msg.set_content("CSV Report Attached")
+
+with open("employees.csv","rb") as file:
+
+    msg.add_attachment(
+        file.read(),
+        maintype="text",
+        subtype="csv",
+        filename="employees.csv"
+    )
+Example 9: Send Log File
+from email.message import EmailMessage
+
+msg = EmailMessage()
+
+msg["Subject"] = "Application Logs"
+
+with open("application.log","rb") as file:
+
+    msg.add_attachment(
+        file.read(),
+        maintype="text",
+        subtype="plain",
+        filename="application.log"
+    )
+Example 10: Error Handling
+import smtplib
+from email.message import EmailMessage
+
+try:
+
+    msg = EmailMessage()
+
+    msg["Subject"] = "Test"
+
+    msg["From"] = "sender@example.com"
+
+    msg["To"] = "receiver@example.com"
+
+    msg.set_content("Hello")
+
+    with smtplib.SMTP(
+        "smtp.gmail.com",
+        587
+    ) as server:
+
+        server.starttls()
+
+        server.login(
+            "sender@example.com",
+            "APP_PASSWORD"
+        )
+
+        server.send_message(msg)
+
+except smtplib.SMTPAuthenticationError:
+
+    print("Invalid Username or Password")
+
+except smtplib.SMTPException as err:
+
+    print("SMTP Error:", err)
+Real-Time Example 1: Database Backup Notification
+backup_status = "SUCCESS"
+
+msg.set_content(
+    f"Today's Database Backup : {backup_status}"
+)
+Real-Time Example 2: Python Exception Alert
+try:
+
+    10 / 0
+
+except Exception as err:
+
+    msg.set_content(str(err))
+
+This can automatically email exception details to administrators.
+
+Real-Time Example 3: SQL Report Email
+import pyodbc
+
+# Read SQL data
+
+# Generate CSV
+
+# Attach CSV
+
+# Send Email
+
+Typical workflow:
+
+SQL Server
+      │
+      ▼
+Python
+      │
+      ▼
+CSV Report
+      │
+      ▼
+Email to Manager
+Real-Time Example 4: DevOps Deployment Notification
+deployment = "Production"
+
+status = "Successful"
+
+msg.set_content(
+
+f"""
+
+Deployment : {deployment}
+
+Status : {status}
+
+"""
+
+)
+SMTP vs SMTP_SSL
+Feature	SMTP + STARTTLS	SMTP_SSL
+Default Port	587	465
+Encryption	Starts after connection	Starts immediately
+Widely Supported	✅	✅
+Common smtplib Methods
+Method	Purpose
+SMTP()	Connect to SMTP server
+SMTP_SSL()	Secure SMTP connection
+starttls()	Enable TLS encryption
+login()	Authenticate
+send_message()	Send an EmailMessage
+quit()	Close connection (handled automatically by with)
+Common Interview Questions
+What is SMTP?
+What is the difference between SMTP and IMAP?
+What is the difference between TLS and SSL?
+Why should you use EmailMessage?
+How do you send an attachment?
+How do you send HTML emails?
+What is the purpose of starttls()?
+How do you handle SMTP authentication errors?
+Best Practices
+Do not hard-code passwords in your source code.
+Store credentials in environment variables, a secrets manager, or a secure vault.
+Use with smtplib.SMTP(...) so the connection is closed automatically.
+Use application-specific passwords or OAuth where supported (many providers, including Gmail, do not allow simple username/password authentication for most accounts).
+Validate attachments exist before sending.
+Catch SMTP exceptions and log failures.
+
+Example using environment variables:
+
+import os
+
+email = os.environ["SMTP_USER"]
+password = os.environ["SMTP_PASSWORD"]
+Enterprise Use Cases
+
+Python with smtplib is commonly used for:
+
+Daily business reports
+Database backup notifications
+Server health alerts
+CI/CD pipeline notifications
+Exception and error reporting
+Scheduled automation emails
+Monitoring dashboards
+Security incident alerts
+Mini Project: Daily Employee Report
+
+Suppose you need to send a daily employee report.
+
+SQL Server
+      │
+      ▼
+pyodbc
+      │
+      ▼
+Employee Data
+      │
+      ▼
+csv Module
+      │
+      ▼
+employees.csv
+      │
+      ▼
+EmailMessage
+      │
+      ▼
+smtplib
+      │
+      ▼
+Manager
+
+This workflow is common in enterprise reporting systems.
