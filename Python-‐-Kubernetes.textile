@@ -1,0 +1,427 @@
+the kubernetes Python module is one of the most important libraries to master.
+
+It allows Python programs to communicate directly with the Kubernetes API Server, so you can automate cluster operations without calling kubectl.
+
+What is the Kubernetes Python Module?
+
+The kubernetes module is the official Kubernetes Python client.
+
+It can:
+
+Create Pods
+Delete Pods
+Restart Deployments
+Scale Deployments
+Create Services
+Create Namespaces
+Create ConfigMaps
+Create Secrets
+Read Logs
+Execute commands inside Pods
+Watch cluster events
+Manage Jobs and CronJobs
+
+Install it:
+
+pip install kubernetes
+
+Import:
+
+from kubernetes import client, config
+Architecture
+Python Script
+      │
+      ▼
+Kubernetes Python Client
+      │
+      ▼
+Kubernetes API Server
+      │
+      ▼
+Cluster
+
+Unlike kubectl, your Python script communicates directly with the Kubernetes API.
+
+Configure Access
+Option 1: Local Machine (using kubeconfig)
+from kubernetes import config
+
+config.load_kube_config()
+
+This uses:
+
+~/.kube/config
+
+Windows
+
+C:\Users\<username>\.kube\config
+
+Linux
+
+/home/user/.kube/config
+Option 2: Inside a Pod
+
+When your Python application runs inside Kubernetes:
+
+from kubernetes import config
+
+config.load_incluster_config()
+Create API Client
+from kubernetes import client, config
+
+config.load_kube_config()
+
+v1 = client.CoreV1Api()
+
+Now you can communicate with Kubernetes.
+
+Example 1: List All Pods
+from kubernetes import client, config
+
+config.load_kube_config()
+
+v1 = client.CoreV1Api()
+
+pods = v1.list_pod_for_all_namespaces()
+
+for pod in pods.items:
+    print(
+        pod.metadata.namespace,
+        pod.metadata.name
+    )
+
+Output
+
+default nginx-6758d...
+kube-system coredns...
+default mysql...
+Example 2: List Pods in Namespace
+pods = v1.list_namespaced_pod("default")
+
+for pod in pods.items:
+    print(pod.metadata.name)
+Example 3: Read Pod Details
+pod = v1.read_namespaced_pod(
+    name="nginx",
+    namespace="default"
+)
+
+print(pod.status.phase)
+
+Output
+
+Running
+Example 4: Delete Pod
+v1.delete_namespaced_pod(
+    name="nginx",
+    namespace="default"
+)
+
+If the Pod belongs to a Deployment, Kubernetes recreates it automatically.
+
+Example 5: Create Namespace
+namespace = client.V1Namespace(
+    metadata=client.V1ObjectMeta(
+        name="development"
+    )
+)
+
+v1.create_namespace(namespace)
+Example 6: List Namespaces
+namespaces = v1.list_namespace()
+
+for ns in namespaces.items:
+    print(ns.metadata.name)
+Working with Deployments
+
+Deployment operations use:
+
+apps = client.AppsV1Api()
+Example 7: List Deployments
+from kubernetes import client, config
+
+config.load_kube_config()
+
+apps = client.AppsV1Api()
+
+deployments = apps.list_namespaced_deployment("default")
+
+for deployment in deployments.items:
+    print(deployment.metadata.name)
+Example 8: Scale Deployment
+deployment = apps.read_namespaced_deployment(
+    "nginx",
+    "default"
+)
+
+deployment.spec.replicas = 5
+
+apps.patch_namespaced_deployment(
+    "nginx",
+    "default",
+    deployment
+)
+
+Equivalent to:
+
+kubectl scale deployment nginx --replicas=5
+Example 9: Restart Deployment
+
+Kubernetes has no direct restart API.
+
+Instead, update an annotation.
+
+from datetime import datetime
+
+deployment = apps.read_namespaced_deployment(
+    "nginx",
+    "default"
+)
+
+deployment.spec.template.metadata.annotations = {
+    "kubectl.kubernetes.io/restartedAt":
+    datetime.utcnow().isoformat()
+}
+
+apps.patch_namespaced_deployment(
+    "nginx",
+    "default",
+    deployment
+)
+
+Equivalent to:
+
+kubectl rollout restart deployment nginx
+Example 10: Read Pod Logs
+logs = v1.read_namespaced_pod_log(
+    name="nginx",
+    namespace="default"
+)
+
+print(logs)
+Example 11: Create ConfigMap
+config_map = client.V1ConfigMap(
+
+    metadata=client.V1ObjectMeta(
+        name="app-config"
+    ),
+
+    data={
+        "DATABASE": "CompanyDB",
+        "ENV": "Production"
+    }
+)
+
+v1.create_namespaced_config_map(
+    "default",
+    config_map
+)
+Example 12: Create Secret
+import base64
+
+secret = client.V1Secret(
+
+    metadata=client.V1ObjectMeta(
+        name="db-secret"
+    ),
+
+    data={
+        "username":
+        base64.b64encode(
+            b"admin"
+        ).decode(),
+
+        "password":
+        base64.b64encode(
+            b"pass123"
+        ).decode()
+    }
+)
+
+v1.create_namespaced_secret(
+    "default",
+    secret
+)
+
+Note: When using the Python client, you can also use the string_data field to provide plain strings. Kubernetes encodes them automatically, which is often simpler than manually Base64-encoding values.
+
+Example 13: Create Service
+service = client.V1Service(
+
+    metadata=client.V1ObjectMeta(
+        name="web-service"
+    ),
+
+    spec=client.V1ServiceSpec(
+
+        selector={
+            "app": "nginx"
+        },
+
+        ports=[
+            client.V1ServicePort(
+                port=80,
+                target_port=80
+            )
+        ]
+    )
+)
+
+v1.create_namespaced_service(
+    "default",
+    service
+)
+Example 14: Watch Pod Events
+from kubernetes import watch
+
+watcher = watch.Watch()
+
+for event in watcher.stream(
+    v1.list_namespaced_pod,
+    "default"
+):
+    print(
+        event["type"],
+        event["object"].metadata.name
+    )
+
+Example Output
+
+ADDED nginx
+MODIFIED nginx
+DELETED nginx
+Example 15: Execute Command Inside Pod
+from kubernetes.stream import stream
+
+response = stream(
+    v1.connect_get_namespaced_pod_exec,
+    "nginx",
+    "default",
+    command=["ls", "/"],
+    stderr=True,
+    stdin=False,
+    stdout=True,
+    tty=False,
+)
+
+print(response)
+Real-Time Example 1: Check Failed Pods
+pods = v1.list_pod_for_all_namespaces()
+
+for pod in pods.items:
+
+    if pod.status.phase == "Failed":
+        print(pod.metadata.name)
+Real-Time Example 2: Scale Application
+apps.patch_namespaced_deployment_scale(
+    "frontend",
+    "production",
+    {
+        "spec": {
+            "replicas": 10
+        }
+    }
+)
+Real-Time Example 3: Get Node Status
+nodes = v1.list_node()
+
+for node in nodes.items:
+
+    print(
+        node.metadata.name,
+        node.status.conditions[-1].type
+    )
+Real-Time Example 4: Delete Completed Jobs
+batch = client.BatchV1Api()
+
+jobs = batch.list_namespaced_job("default")
+
+for job in jobs.items:
+
+    if job.status.succeeded:
+        batch.delete_namespaced_job(
+            job.metadata.name,
+            "default"
+        )
+Core API Classes
+API Class	Purpose
+CoreV1Api	Pods, Services, ConfigMaps, Secrets, Nodes
+AppsV1Api	Deployments, ReplicaSets, StatefulSets, DaemonSets
+BatchV1Api	Jobs, CronJobs
+NetworkingV1Api	Ingress, Network Policies
+CustomObjectsApi	Custom Resource Definitions (CRDs)
+Common Interview Questions
+Basic
+What is the Kubernetes Python client?
+How do you authenticate with a cluster?
+Difference between load_kube_config() and load_incluster_config()?
+How do you list Pods?
+How do you read Pod logs?
+How do you delete a Pod?
+Intermediate
+How do you scale a Deployment?
+How do you create a ConfigMap?
+How do you create a Secret?
+How do you watch Kubernetes events?
+Advanced
+How do you restart a Deployment programmatically?
+How do you execute a command inside a Pod?
+How do you monitor Pods continuously?
+How do you manage CRDs using CustomObjectsApi?
+Best Practices
+Use RBAC with least-privilege ServiceAccounts instead of cluster-admin credentials.
+Prefer load_incluster_config() for applications running inside Kubernetes.
+Handle Kubernetes API exceptions gracefully.
+from kubernetes.client.exceptions import ApiException
+
+try:
+    pods = v1.list_namespaced_pod("default")
+except ApiException as e:
+    print(f"Kubernetes API error: {e.status} - {e.reason}")
+Avoid hard-coding namespaces, image names, or credentials.
+Use labels and selectors instead of hard-coded Pod names where possible.
+Add retry logic for transient API failures.
+Kubernetes Python Client vs kubectl
+Task	Kubernetes Python Client	kubectl
+Automation	✅	Limited
+CI/CD Integration	✅	Manual scripting
+Read Pod Logs	✅	✅
+Create Deployment	✅	✅
+Scale Deployment	✅	✅
+Watch Events	✅	✅
+Enterprise Use Cases
+
+In real-world DevOps and SRE environments, the Kubernetes Python client is used to:
+
+Automated deployments
+Cluster health monitoring
+Pod log collection
+Self-healing automation
+Auto-scaling workflows
+Secret and ConfigMap management
+Job scheduling
+Kubernetes operators and custom controllers
+CI/CD pipeline integrations
+Multi-cluster management
+Mini Project: Kubernetes Health Dashboard
+
+A practical monitoring workflow might look like this:
+
+Kubernetes Cluster
+        │
+        ▼
+Python Kubernetes Client
+        │
+        ├── List Nodes
+        ├── List Pods
+        ├── Check Failed Pods
+        ├── Read Pod Logs
+        ├── Get Deployment Status
+        │
+        ▼
+Generate Health Report
+        │
+        ▼
+Email / Slack / Teams Notification
+
+This type of automation is common in enterprise production environments.
