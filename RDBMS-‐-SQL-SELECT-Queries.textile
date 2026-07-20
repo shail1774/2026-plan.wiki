@@ -1,0 +1,401 @@
+The SELECT statement is the most frequently used SQL command. It is used to retrieve data from one or more tables.
+
+Assume we have the following Employees table:
+
+EmpID	Name	Department	Salary	City	JoiningDate
+101	John	IT	60000	Mumbai	2022-01-15
+102	Alice	HR	50000	Pune	2021-05-10
+103	Bob	IT	70000	Mumbai	2020-08-20
+104	David	Finance	65000	Delhi	2023-02-12
+105	Eva	HR	55000	Pune	2022-09-18
+1. SELECT *
+
+Retrieves all columns.
+
+SELECT * FROM Employees;
+
+Output
+
+EmpID	Name	Department	Salary	City	JoiningDate
+101	John	IT	60000	Mumbai	2022-01-15
+102	Alice	HR	50000	Pune	2021-05-10
+...	...	...	...	...	...
+2. SELECT Specific Columns
+SELECT Name, Salary
+FROM Employees;
+
+Output
+
+Name	Salary
+John	60000
+Alice	50000
+Bob	70000
+3. DISTINCT
+
+Returns only unique values.
+
+SELECT DISTINCT Department
+FROM Employees;
+
+Output
+
+Department
+IT
+HR
+Finance
+4. WHERE
+
+Filters rows.
+
+SELECT *
+FROM Employees
+WHERE Department = 'IT';
+
+Output
+
+EmpID	Name	Department	Salary
+101	John	IT	60000
+103	Bob	IT	70000
+5. Comparison Operators
+Equal (=)
+SELECT *
+FROM Employees
+WHERE Salary = 60000;
+Greater Than (>)
+SELECT *
+FROM Employees
+WHERE Salary > 60000;
+Less Than (<)
+SELECT *
+FROM Employees
+WHERE Salary < 60000;
+Greater Than or Equal (>=)
+SELECT *
+FROM Employees
+WHERE Salary >= 60000;
+Less Than or Equal (<=)
+SELECT *
+FROM Employees
+WHERE Salary <= 60000;
+Not Equal (<> or != in many databases)
+SELECT *
+FROM Employees
+WHERE Department <> 'HR';
+6. AND
+
+Both conditions must be true.
+
+SELECT *
+FROM Employees
+WHERE Department = 'IT'
+AND Salary > 65000;
+
+Output
+
+Name	Salary
+Bob	70000
+7. OR
+
+Either condition can be true.
+
+SELECT *
+FROM Employees
+WHERE Department = 'HR'
+OR Department = 'Finance';
+8. NOT
+SELECT *
+FROM Employees
+WHERE NOT Department = 'HR';
+9. BETWEEN
+
+Returns values within a range.
+
+SELECT *
+FROM Employees
+WHERE Salary BETWEEN 50000 AND 65000;
+
+Output
+
+Name	Salary
+John	60000
+Alice	50000
+David	65000
+Eva	55000
+10. IN
+
+Matches any value in a list.
+
+SELECT *
+FROM Employees
+WHERE City IN ('Mumbai', 'Pune');
+11. NOT IN
+SELECT *
+FROM Employees
+WHERE Department NOT IN ('HR');
+12. LIKE
+
+Pattern matching.
+
+Starts with J
+SELECT *
+FROM Employees
+WHERE Name LIKE 'J%';
+
+Output
+
+Name
+John
+Ends with n
+SELECT *
+FROM Employees
+WHERE Name LIKE '%n';
+Contains "oh"
+SELECT *
+FROM Employees
+WHERE Name LIKE '%oh%';
+One Character Wildcard (_)
+SELECT *
+FROM Employees
+WHERE Name LIKE 'J___';
+
+Matches four-letter names starting with J.
+
+13. IS NULL
+SELECT *
+FROM Employees
+WHERE City IS NULL;
+14. IS NOT NULL
+SELECT *
+FROM Employees
+WHERE City IS NOT NULL;
+15. ORDER BY
+
+Sort ascending (default):
+
+SELECT *
+FROM Employees
+ORDER BY Salary;
+
+Sort descending:
+
+SELECT *
+FROM Employees
+ORDER BY Salary DESC;
+16. LIMIT / TOP / FETCH FIRST
+
+Different databases use different syntax.
+
+MySQL / PostgreSQL
+SELECT *
+FROM Employees
+LIMIT 3;
+SQL Server
+SELECT TOP 3 *
+FROM Employees;
+Oracle (12c+)
+SELECT *
+FROM Employees
+FETCH FIRST 3 ROWS ONLY;
+17. Aliases (AS)
+SELECT Name AS EmployeeName,
+       Salary AS MonthlySalary
+FROM Employees;
+
+Output
+
+EmployeeName	MonthlySalary
+John	60000
+18. Arithmetic Expressions
+SELECT Name,
+       Salary,
+       Salary + 5000 AS NewSalary
+FROM Employees;
+19. Concatenation
+SQL Server
+SELECT Name + ' - ' + Department AS EmployeeInfo
+FROM Employees;
+MySQL / PostgreSQL
+SELECT CONCAT(Name, ' - ', Department) AS EmployeeInfo
+FROM Employees;
+20. Aggregate Functions
+COUNT
+SELECT COUNT(*) AS TotalEmployees
+FROM Employees;
+SUM
+SELECT SUM(Salary) AS TotalSalary
+FROM Employees;
+AVG
+SELECT AVG(Salary) AS AverageSalary
+FROM Employees;
+MAX
+SELECT MAX(Salary) AS HighestSalary
+FROM Employees;
+MIN
+SELECT MIN(Salary) AS LowestSalary
+FROM Employees;
+21. GROUP BY
+SELECT Department,
+       COUNT(*) AS EmployeeCount
+FROM Employees
+GROUP BY Department;
+
+Output
+
+Department	EmployeeCount
+IT	2
+HR	2
+Finance	1
+22. HAVING
+
+Filters grouped data.
+
+SELECT Department,
+       AVG(Salary) AS AvgSalary
+FROM Employees
+GROUP BY Department
+HAVING AVG(Salary) > 55000;
+23. INNER JOIN
+
+Assume another table:
+
+Departments
+
+DeptID	Department	Manager
+1	IT	Rahul
+2	HR	Priya
+3	Finance	Amit
+SELECT e.Name,
+       d.Manager
+FROM Employees e
+INNER JOIN Departments d
+ON e.Department = d.Department;
+24. LEFT JOIN
+SELECT e.Name,
+       d.Manager
+FROM Employees e
+LEFT JOIN Departments d
+ON e.Department = d.Department;
+
+Returns all employees even if there is no matching department.
+
+25. RIGHT JOIN
+SELECT e.Name,
+       d.Manager
+FROM Employees e
+RIGHT JOIN Departments d
+ON e.Department = d.Department;
+
+Returns all departments even if no employees belong to them.
+
+26. FULL OUTER JOIN
+SELECT e.Name,
+       d.Manager
+FROM Employees e
+FULL OUTER JOIN Departments d
+ON e.Department = d.Department;
+
+Returns all rows from both tables.
+
+27. Subquery
+SELECT *
+FROM Employees
+WHERE Salary >
+(
+    SELECT AVG(Salary)
+    FROM Employees
+);
+
+Returns employees earning more than the average salary.
+
+28. EXISTS
+SELECT Name
+FROM Employees e
+WHERE EXISTS
+(
+    SELECT 1
+    FROM Departments d
+    WHERE d.Department = e.Department
+);
+29. CASE
+SELECT Name,
+       Salary,
+       CASE
+           WHEN Salary >= 70000 THEN 'High'
+           WHEN Salary >= 55000 THEN 'Medium'
+           ELSE 'Low'
+       END AS SalaryGrade
+FROM Employees;
+30. UNION
+SELECT Name
+FROM Employees
+
+UNION
+
+SELECT Manager
+FROM Departments;
+
+Removes duplicates.
+
+31. UNION ALL
+SELECT Name
+FROM Employees
+
+UNION ALL
+
+SELECT Manager
+FROM Departments;
+
+Keeps duplicates.
+
+Execution Order of a SELECT Query
+
+Although you write the query as:
+
+SELECT Name
+FROM Employees
+WHERE Salary > 50000
+GROUP BY Name
+HAVING COUNT(*) > 1
+ORDER BY Name;
+
+The database processes it in this order:
+
+FROM
+WHERE
+GROUP BY
+HAVING
+SELECT
+DISTINCT
+ORDER BY
+LIMIT / TOP
+Common Interview Questions
+What is the difference between WHERE and HAVING?
+What is the difference between DISTINCT and GROUP BY?
+What is the difference between INNER JOIN and LEFT JOIN?
+What is the difference between UNION and UNION ALL?
+What is the difference between COUNT(*) and COUNT(column_name)?
+What is the difference between LIKE and IN?
+What is the order of execution of a SELECT query?
+What is a subquery?
+What are aggregate functions?
+What are aliases?
+SELECT Query Learning Roadmap
+
+To master SQL, learn in this order:
+
+Basic SELECT
+WHERE
+Operators (=, >, <, BETWEEN, IN, LIKE)
+ORDER BY
+Aggregate Functions (COUNT, SUM, AVG, MAX, MIN)
+GROUP BY
+HAVING
+Joins (INNER, LEFT, RIGHT, FULL)
+Subqueries
+CASE
+Window Functions (ROW_NUMBER, RANK, DENSE_RANK, LEAD, LAG)
+Common Table Expressions (CTEs)
+Views and Stored Procedures
+Indexes and Query Optimization
+
+Mastering these topics will prepare you for SQL developer, Python developer, data engineering, and DevOps interviews.
