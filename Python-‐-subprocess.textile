@@ -1,0 +1,405 @@
+the subprocess module is one of the most important built-in Python modules.
+
+It allows Python to run external programs and system commands, making it essential for automation and system administration.
+
+You don't need to install it:
+
+import subprocess
+What is the subprocess Module?
+
+The subprocess module is used to:
+
+Run Windows commands
+Run Linux commands
+Execute shell scripts
+Execute batch files
+Run PowerShell commands
+Capture command output
+Monitor command execution
+Execute DevOps tools like:
+Docker
+Kubernetes (kubectl)
+Git
+Azure CLI (az)
+AWS CLI
+Terraform
+How subprocess Works
+Python Script
+      │
+      ▼
+subprocess Module
+      │
+      ▼
+Operating System
+      │
+      ▼
+External Command
+      │
+      ▼
+Command Output
+Why Use subprocess?
+
+Instead of manually opening a terminal and typing:
+
+Windows
+
+ipconfig
+
+Linux
+
+ifconfig
+
+or
+
+ip addr
+
+Python can execute these commands automatically.
+
+Example 1: Run a Simple Command
+import subprocess
+
+subprocess.run(["python", "--version"])
+
+Output
+
+Python 3.13.0
+
+run() waits until the command finishes.
+
+Example 2: Capture Output
+import subprocess
+
+result = subprocess.run(
+    ["python", "--version"],
+    capture_output=True,
+    text=True
+)
+
+print(result.stdout)
+
+Output
+
+Python 3.13.0
+Explanation
+capture_output=True → Capture stdout and stderr.
+text=True → Return strings instead of bytes.
+Example 3: Get Current Directory
+Windows
+import subprocess
+
+result = subprocess.run(
+    ["cmd", "/c", "cd"],
+    capture_output=True,
+    text=True
+)
+
+print(result.stdout)
+Linux
+import subprocess
+
+result = subprocess.run(
+    ["pwd"],
+    capture_output=True,
+    text=True
+)
+
+print(result.stdout)
+Example 4: List Files
+Windows
+import subprocess
+
+result = subprocess.run(
+    ["cmd", "/c", "dir"],
+    capture_output=True,
+    text=True
+)
+
+print(result.stdout)
+Linux
+import subprocess
+
+result = subprocess.run(
+    ["ls", "-l"],
+    capture_output=True,
+    text=True
+)
+
+print(result.stdout)
+Example 5: Check Return Code
+import subprocess
+
+result = subprocess.run(["python", "--version"])
+
+print(result.returncode)
+
+Output
+
+0
+
+Return codes:
+
+Code	Meaning
+0	Success
+Non-zero	Error
+Example 6: Run Without Waiting
+import subprocess
+
+process = subprocess.Popen(["notepad.exe"])
+
+print("Notepad Started")
+
+Popen() starts the program immediately without waiting.
+
+Example 7: Wait for Process
+import subprocess
+
+process = subprocess.Popen(["notepad.exe"])
+
+process.wait()
+
+print("Notepad Closed")
+Example 8: Read Error Output
+import subprocess
+
+result = subprocess.run(
+    ["python", "wrong.py"],
+    capture_output=True,
+    text=True
+)
+
+print(result.stderr)
+
+If the script does not exist:
+
+python: can't open file 'wrong.py'
+Example 9: Run PowerShell Command
+import subprocess
+
+result = subprocess.run(
+    [
+        "powershell",
+        "Get-Date"
+    ],
+    capture_output=True,
+    text=True
+)
+
+print(result.stdout)
+Example 10: Execute Shell Command
+import subprocess
+
+subprocess.run(
+    "echo Hello World",
+    shell=True
+)
+
+Output
+
+Hello World
+
+⚠️ Avoid shell=True when command arguments include user input. It can introduce command injection vulnerabilities.
+
+Example 11: Execute Batch File
+import subprocess
+
+subprocess.run(["backup.bat"])
+Example 12: Execute Shell Script (Linux)
+import subprocess
+
+subprocess.run(["./backup.sh"])
+Example 13: Environment Variables
+import subprocess
+import os
+
+env = os.environ.copy()
+env["APP_MODE"] = "TEST"
+
+result = subprocess.run(
+    ["python", "app.py"],
+    env=env,
+    capture_output=True,
+    text=True
+)
+
+print(result.stdout)
+Real-Time Example 1: Run Git
+import subprocess
+
+result = subprocess.run(
+    ["git", "status"],
+    capture_output=True,
+    text=True
+)
+
+print(result.stdout)
+Real-Time Example 2: Docker
+import subprocess
+
+result = subprocess.run(
+    ["docker", "ps"],
+    capture_output=True,
+    text=True
+)
+
+print(result.stdout)
+
+Shows running Docker containers.
+
+Real-Time Example 3: Kubernetes
+import subprocess
+
+result = subprocess.run(
+    ["kubectl", "get", "pods"],
+    capture_output=True,
+    text=True
+)
+
+print(result.stdout)
+Real-Time Example 4: Azure CLI
+import subprocess
+
+result = subprocess.run(
+    ["az", "account", "show"],
+    capture_output=True,
+    text=True
+)
+
+print(result.stdout)
+Real-Time Example 5: Ping Server
+Windows
+import subprocess
+
+result = subprocess.run(
+    ["ping", "google.com"],
+    capture_output=True,
+    text=True
+)
+
+print(result.stdout)
+Linux
+import subprocess
+
+result = subprocess.run(
+    ["ping", "-c", "4", "google.com"],
+    capture_output=True,
+    text=True
+)
+
+print(result.stdout)
+Real-Time Example 6: Backup Database
+import subprocess
+
+subprocess.run([
+    "sqlcmd",
+    "-S", "localhost",
+    "-Q", "BACKUP DATABASE CompanyDB TO DISK='C:\\Backup\\CompanyDB.bak'"
+])
+subprocess.run() vs subprocess.Popen()
+Feature	run()	Popen()
+Waits for completion	✅	❌ (unless wait() is called)
+Easy to use	✅	More advanced
+Capture output	✅	✅
+Long-running processes	❌	✅
+Interactive processes	Limited	✅
+Important Parameters
+Parameter	Purpose
+capture_output=True	Capture stdout and stderr
+text=True	Return strings instead of bytes
+check=True	Raise an exception on non-zero exit status
+timeout=10	Stop if the command exceeds 10 seconds
+cwd="..."	Run the command in a different working directory
+env={...}	Pass custom environment variables
+shell=True	Execute through the shell (use carefully)
+Error Handling
+import subprocess
+
+try:
+    result = subprocess.run(
+        ["python", "--version"],
+        check=True,
+        capture_output=True,
+        text=True
+    )
+
+    print(result.stdout)
+
+except subprocess.CalledProcessError as err:
+    print("Command failed:", err)
+Cross-Platform Example
+import subprocess
+import platform
+
+if platform.system() == "Windows":
+    cmd = ["cmd", "/c", "dir"]
+else:
+    cmd = ["ls", "-l"]
+
+result = subprocess.run(
+    cmd,
+    capture_output=True,
+    text=True
+)
+
+print(result.stdout)
+subprocess vs os.system()
+Feature	subprocess	os.system()
+Capture output	✅	❌
+Read errors	✅	❌
+Safer argument handling	✅	❌
+Timeout support	✅	❌
+Recommended	✅	❌
+
+For new code, prefer subprocess.
+
+Common Interview Questions
+What is the purpose of the subprocess module?
+What is the difference between subprocess.run() and subprocess.Popen()?
+How do you capture command output?
+What is the purpose of check=True?
+Why is shell=True considered risky?
+How do you run a command with a timeout?
+How do you pass environment variables to a subprocess?
+Why is subprocess preferred over os.system()?
+Best Practices
+Prefer passing commands as a list (e.g., ["git", "status"]) instead of a single string.
+Avoid shell=True unless you specifically need shell features (pipes, redirection, etc.).
+Use check=True when command failure should stop your program.
+Set a timeout for long-running external commands.
+Capture and log stderr to help diagnose failures.
+Validate user input before using it in command arguments.
+Enterprise Use Cases
+
+subprocess is heavily used for:
+
+Running Git commands
+Executing Docker and Kubernetes commands
+Azure CLI and AWS CLI automation
+Database backup scripts
+Log collection
+Running shell scripts and batch files
+Triggering CI/CD pipelines
+Infrastructure automation
+Monitoring servers
+Mini Project: Kubernetes Health Check
+import subprocess
+
+try:
+    result = subprocess.run(
+        ["kubectl", "get", "pods", "-o", "wide"],
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=15
+    )
+
+    print("Cluster Status:")
+    print(result.stdout)
+
+except subprocess.TimeoutExpired:
+    print("kubectl command timed out")
+
+except subprocess.CalledProcessError as err:
+    print("kubectl failed:")
+    print(err.stderr)
+
+This is a realistic example of how Python automation scripts interact with Kubernetes in production.
