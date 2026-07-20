@@ -1,0 +1,443 @@
+It is widely used to:
+
+Work with REST APIs
+Read and write configuration files
+Exchange data between applications
+Process cloud service responses (Azure, AWS, GCP)
+Store structured data
+Convert Python objects to JSON and vice versa
+
+The json module is built into Python, so no installation is required.
+
+import json
+What is JSON?
+
+JSON (JavaScript Object Notation) is a lightweight data-interchange format. It is easy for humans to read and write and easy for machines to parse.
+
+Example employee.json
+
+{
+    "EmpID": 101,
+    "Name": "John",
+    "Department": "IT",
+    "Salary": 70000,
+    "Skills": ["Python", "SQL", "Linux"],
+    "Active": true
+}
+JSON Data Types
+JSON Type	Python Type
+Object	dict
+Array	list
+String	str
+Number	int, float
+Boolean	bool
+Null	None
+
+Example
+
+employee = {
+    "Name": "John",
+    "Age": 30,
+    "Salary": 70000,
+    "Skills": ["Python", "Linux"],
+    "Active": True
+}
+Python Dictionary → JSON String (json.dumps())
+import json
+
+employee = {
+    "EmpID": 101,
+    "Name": "John",
+    "Department": "IT",
+    "Salary": 70000
+}
+
+json_data = json.dumps(employee)
+
+print(json_data)
+print(type(json_data))
+
+Output
+
+{"EmpID": 101, "Name": "John", "Department": "IT", "Salary": 70000}
+
+<class 'str'>
+Explanation
+dumps() = dump string
+Converts a Python object into a JSON-formatted string.
+Pretty Print JSON
+import json
+
+employee = {
+    "EmpID": 101,
+    "Name": "John",
+    "Department": "IT",
+    "Salary": 70000
+}
+
+print(json.dumps(employee, indent=4))
+
+Output
+
+{
+    "EmpID": 101,
+    "Name": "John",
+    "Department": "IT",
+    "Salary": 70000
+}
+
+indent=4 makes the JSON more readable.
+
+JSON String → Python Dictionary (json.loads())
+import json
+
+json_data = '''
+{
+    "EmpID":101,
+    "Name":"John",
+    "Department":"IT"
+}
+'''
+
+employee = json.loads(json_data)
+
+print(employee)
+print(type(employee))
+
+Output
+
+{'EmpID': 101, 'Name': 'John', 'Department': 'IT'}
+
+<class 'dict'>
+Read JSON File (json.load())
+
+Example employee.json
+
+{
+    "EmpID":101,
+    "Name":"John",
+    "Department":"IT",
+    "Salary":70000
+}
+
+Python
+
+import json
+
+with open("employee.json", "r") as file:
+    employee = json.load(file)
+
+print(employee)
+print(employee["Name"])
+
+Output
+
+John
+Write JSON File (json.dump())
+import json
+
+employee = {
+    "EmpID":101,
+    "Name":"Alice",
+    "Department":"HR",
+    "Salary":55000
+}
+
+with open("employee.json", "w") as file:
+    json.dump(employee, file, indent=4)
+
+This creates:
+
+{
+    "EmpID": 101,
+    "Name": "Alice",
+    "Department": "HR",
+    "Salary": 55000
+}
+Nested JSON
+{
+    "Employee":
+    {
+        "EmpID":101,
+        "Name":"John"
+    },
+    "Address":
+    {
+        "City":"Mumbai",
+        "State":"Maharashtra"
+    }
+}
+
+Python
+
+import json
+
+with open("employee.json") as file:
+    data = json.load(file)
+
+print(data["Employee"]["Name"])
+print(data["Address"]["City"])
+
+Output
+
+John
+Mumbai
+JSON Array
+[
+    {
+        "EmpID":101,
+        "Name":"John"
+    },
+    {
+        "EmpID":102,
+        "Name":"Alice"
+    }
+]
+
+Python
+
+import json
+
+with open("employees.json") as file:
+    employees = json.load(file)
+
+for emp in employees:
+    print(emp["Name"])
+
+Output
+
+John
+Alice
+Search in JSON
+import json
+
+with open("employees.json") as file:
+    employees = json.load(file)
+
+for emp in employees:
+    if emp["EmpID"] == 102:
+        print(emp)
+
+Output
+
+{'EmpID':102,'Name':'Alice'}
+Update JSON Data
+import json
+
+with open("employee.json") as file:
+    employee = json.load(file)
+
+employee["Salary"] = 80000
+
+with open("employee.json", "w") as file:
+    json.dump(employee, file, indent=4)
+Add New Field
+employee["Email"] = "john@example.com"
+
+Result
+
+{
+    "EmpID":101,
+    "Name":"John",
+    "Salary":80000,
+    "Email":"john@example.com"
+}
+Delete a Field
+del employee["Salary"]
+Convert List of Dictionaries to JSON
+import json
+
+employees = [
+    {
+        "EmpID":101,
+        "Name":"John"
+    },
+    {
+        "EmpID":102,
+        "Name":"Alice"
+    }
+]
+
+print(json.dumps(employees, indent=4))
+
+Output
+
+[
+    {
+        "EmpID":101,
+        "Name":"John"
+    },
+    {
+        "EmpID":102,
+        "Name":"Alice"
+    }
+]
+Real-Time Example 1: Read Configuration File
+
+config.json
+
+{
+    "server":"localhost",
+    "database":"CompanyDB",
+    "username":"admin",
+    "password":"password123"
+}
+
+Python
+
+import json
+
+with open("config.json") as file:
+    config = json.load(file)
+
+print(config["server"])
+print(config["database"])
+
+This approach keeps credentials and settings outside your code.
+
+Real-Time Example 2: API Response
+
+Suppose an API returns
+
+{
+    "status":"success",
+    "employees":[
+        {
+            "EmpID":101,
+            "Name":"John"
+        },
+        {
+            "EmpID":102,
+            "Name":"Alice"
+        }
+    ]
+}
+
+Python
+
+import json
+
+response = '''
+{
+    "status":"success",
+    "employees":[
+        {
+            "EmpID":101,
+            "Name":"John"
+        },
+        {
+            "EmpID":102,
+            "Name":"Alice"
+        }
+    ]
+}
+'''
+
+data = json.loads(response)
+
+for emp in data["employees"]:
+    print(emp["Name"])
+
+Output
+
+John
+Alice
+Real-Time Example 3: JSON + SQL Server (using pyodbc)
+
+Suppose you have employee details in a JSON file and want to insert them into a SQL Server database.
+
+employees.json
+
+[
+    {
+        "EmpID":101,
+        "Name":"John",
+        "Department":"IT",
+        "Salary":70000
+    },
+    {
+        "EmpID":102,
+        "Name":"Alice",
+        "Department":"HR",
+        "Salary":55000
+    }
+]
+
+Python
+
+import json
+import pyodbc
+
+conn = pyodbc.connect(
+    "DRIVER={ODBC Driver 17 for SQL Server};"
+    "SERVER=localhost;"
+    "DATABASE=CompanyDB;"
+    "Trusted_Connection=yes;"
+)
+
+cursor = conn.cursor()
+
+with open("employees.json") as file:
+    employees = json.load(file)
+
+for emp in employees:
+    cursor.execute("""
+        INSERT INTO Employees(EmpID, Name, Department, Salary)
+        VALUES (?, ?, ?, ?)
+    """,
+    emp["EmpID"],
+    emp["Name"],
+    emp["Department"],
+    emp["Salary"])
+
+conn.commit()
+conn.close()
+Common Methods
+Method	Description
+json.dumps()	Python object → JSON string
+json.loads()	JSON string → Python object
+json.dump()	Write Python object to a JSON file
+json.load()	Read JSON from a file
+indent	Format JSON with readable indentation
+sort_keys=True	Sort keys alphabetically in the output
+Common Interview Questions
+What is the difference between json.dump() and json.dumps()?
+What is the difference between json.load() and json.loads()?
+How do you pretty-print JSON?
+How do you access nested JSON objects?
+How do you convert a Python dictionary into JSON?
+How do you parse a JSON API response?
+How do you update a JSON file in Python?
+What Python data types map to JSON data types?
+Best Practices
+Use with open(...) to ensure files are closed automatically.
+Handle invalid JSON using try...except json.JSONDecodeError.
+Never hard-code passwords or secrets in JSON files. Use environment variables or a secure secret manager for production.
+Use indent=4 for human-readable JSON files.
+Validate that required keys exist before accessing them, for example:
+name = employee.get("Name", "Unknown")
+
+instead of:
+
+name = employee["Name"]  # Raises KeyError if "Name" is missing
+
+This makes your code more robust.
+
+Enterprise Use Cases
+
+As a Python developer, you'll frequently use the json module for:
+
+REST API integration (receiving and sending JSON payloads)
+Configuration management (config.json)
+Microservices communication
+Cloud SDKs (Azure, AWS, GCP)
+Data exchange between Python applications
+Logging structured events
+Database import/export workflows
+
+Since you're also learning database connectivity, a useful next topic would be Python + requests + JSON + SQL Server, where you:
+
+Call a REST API,
+Parse the JSON response,
+Insert the data into SQL Server using pyodbc,
+Generate a CSV report. This is a common enterprise integration pattern.
