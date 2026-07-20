@@ -1,0 +1,734 @@
+It lets your Python program identify the operating system, hardware, processor, Python version, and architecture so that your script can behave differently on Windows, Linux, or macOS.
+
+The platform module is built into Python, so no installation is required.
+
+import platform
+What is the platform Module?
+
+The platform module provides information about:
+
+Operating System (Windows/Linux/macOS)
+OS Version
+Machine Architecture (32-bit/64-bit)
+Processor Information
+CPU Architecture
+Hostname (using platform.node())
+Python Version
+Python Compiler
+Python Build Information
+
+It is commonly used to write cross-platform scripts.
+
+Why Use platform?
+
+Suppose you have a script that:
+
+Uses Windows commands on Windows
+Uses Linux commands on Linux
+
+Example
+
+Windows:
+
+ipconfig
+
+Linux:
+
+ifconfig
+
+Using the platform module, your script can automatically detect the operating system and execute the correct command.
+
+Check Operating System
+import platform
+
+print(platform.system())
+
+Output on Windows
+
+Windows
+
+Output on Linux
+
+Linux
+
+Output on macOS
+
+Darwin
+Explanation
+
+platform.system() returns the operating system name.
+
+Check OS Release
+import platform
+
+print(platform.release())
+
+Windows Example
+
+11
+
+Linux Example
+
+6.8.0-71-generic
+Check Detailed OS Version
+import platform
+
+print(platform.version())
+
+Example Output
+
+10.0.26100
+
+or
+
+#74-Ubuntu SMP Fri Jun 14
+Check Platform Information
+import platform
+
+print(platform.platform())
+
+Example Output
+
+Windows
+
+Windows-11-10.0.26100-SP0
+
+Linux
+
+Linux-6.8.0-x86_64-with-glibc2.39
+
+This gives a detailed platform description.
+
+Check Machine Type
+import platform
+
+print(platform.machine())
+
+Output
+
+AMD64
+
+or
+
+x86_64
+
+Possible values
+
+x86
+x86_64
+AMD64
+arm64
+aarch64
+Check Processor
+import platform
+
+print(platform.processor())
+
+Output
+
+Intel64 Family 6 Model 142 Stepping 10
+
+or
+
+AMD Ryzen 7 5800X
+
+Note: On some Linux distributions, platform.processor() may return an empty string. In such cases, you may need the os module or third-party libraries like psutil for more detailed CPU information.
+
+Check CPU Architecture
+import platform
+
+print(platform.architecture())
+
+Output
+
+('64bit', 'WindowsPE')
+
+Meaning
+
+64-bit Operating System
+Windows Executable Format
+Get Hostname
+import platform
+
+print(platform.node())
+
+Output
+
+DESKTOP-ABC123
+
+or
+
+server01
+
+Useful for identifying the machine.
+
+Python Version
+import platform
+
+print(platform.python_version())
+
+Output
+
+3.13.0
+Python Compiler
+import platform
+
+print(platform.python_compiler())
+
+Output
+
+MSC v.1940 64 bit
+
+or
+
+GCC 13.2.0
+Python Build Information
+import platform
+
+print(platform.python_build())
+
+Output
+
+('main', 'Jan 20 2026')
+Get Everything Together
+import platform
+
+print("Operating System :", platform.system())
+print("Release          :", platform.release())
+print("Version          :", platform.version())
+print("Machine          :", platform.machine())
+print("Processor        :", platform.processor())
+print("Architecture     :", platform.architecture())
+print("Hostname         :", platform.node())
+print("Python Version   :", platform.python_version())
+print("Compiler         :", platform.python_compiler())
+
+Sample Output
+
+Operating System : Windows
+Release          : 11
+Version          : 10.0.26100
+Machine          : AMD64
+Processor        : Intel64 Family 6
+Architecture     : ('64bit', 'WindowsPE')
+Hostname         : DESKTOP-ABC123
+Python Version   : 3.13.0
+Compiler         : MSC v.1940 64 bit
+Real-Time Example 1: Windows vs Linux Commands
+import platform
+import subprocess
+
+if platform.system() == "Windows":
+    subprocess.run(["ipconfig"])
+else:
+    subprocess.run(["ifconfig"])
+
+The script automatically chooses the correct command based on the operating system.
+
+Real-Time Example 2: Create Different File Paths
+import platform
+
+if platform.system() == "Windows":
+    path = r"C:\Logs\app.log"
+else:
+    path = "/var/log/app.log"
+
+print(path)
+
+Output
+
+Windows
+
+C:\Logs\app.log
+
+Linux
+
+/var/log/app.log
+Real-Time Example 3: Python Version Check
+import platform
+
+version = platform.python_version()
+
+print(version)
+
+if version.startswith("3.13"):
+    print("Latest Version")
+else:
+    print("Upgrade Recommended")
+Real-Time Example 4: Cross-Platform Backup Script
+import platform
+
+if platform.system() == "Windows":
+    backup_folder = r"D:\Backup"
+elif platform.system() == "Linux":
+    backup_folder = "/backup"
+else:
+    backup_folder = "/tmp"
+
+print("Backup Folder:", backup_folder)
+Real-Time Example 5: DevOps Deployment Script
+import platform
+
+os_name = platform.system()
+
+if os_name == "Linux":
+    print("Deploy Docker Container")
+elif os_name == "Windows":
+    print("Deploy IIS Application")
+else:
+    print("Unsupported Operating System")
+
+This pattern is common in deployment automation.
+
+Platform vs OS Module
+Feature	platform	os
+Operating System Name	✅	Limited (os.name)
+Python Version	✅	❌
+CPU Information	✅	❌
+Machine Architecture	✅	❌
+File Operations	❌	✅
+Environment Variables	❌	✅
+Directory Handling	❌	✅
+Example
+
+Using os
+
+import os
+
+print(os.name)
+
+Output
+
+nt
+
+Using platform
+
+import platform
+
+print(platform.system())
+
+Output
+
+Windows
+
+The platform module provides more descriptive system information.
+
+Common Functions
+Function	Purpose
+platform.system()	Operating system name
+platform.release()	OS release
+platform.version()	Detailed OS version
+platform.platform()	Full platform information
+platform.machine()	Machine architecture
+platform.processor()	Processor information
+platform.architecture()	32-bit or 64-bit
+platform.node()	Hostname
+platform.python_version()	Python version
+platform.python_compiler()	Python compiler
+Common Interview Questions
+What is the purpose of the platform module?
+What is the difference between platform.system() and os.name?
+How do you detect whether Python is running on Windows or Linux?
+How do you determine if the operating system is 32-bit or 64-bit?
+How do you retrieve the Python version programmatically?
+Why is the platform module useful in DevOps automation?
+What is the difference between platform.machine() and platform.processor()?
+How would you write a cross-platform script that behaves differently on Windows and Linux?
+Best Practices
+Use platform.system() instead of checking environment-specific assumptions.
+Combine platform with the os, pathlib, and subprocess modules to build portable automation scripts.
+Be aware that some values (especially platform.processor()) can vary or be empty depending on the operating system.
+Prefer pathlib for file paths instead of manually concatenating Windows (\) and Linux (/) separators.
+Enterprise Use Cases
+
+As a Python developer or DevOps engineer, you'll commonly use the platform module to:
+
+Build cross-platform automation scripts
+Detect the execution environment before deployments
+Create OS-specific log and configuration paths
+Collect system information for diagnostics
+Validate Python runtime versions before running applications
+Generate environment reports for support and troubleshooting
+Next Modules to Learn
+
+For Windows/Linux automation and enterprise scripting, the next most valuable built-in modules are:
+
+os – File and directory operations, environment variables, process management.
+pathlib – Modern, cross-platform path handling.
+subprocess – Execute Windows/Linux commands and capture output.
+shutil – Copy, move, archive, and manage files and directories.
+logging – Professional application logging for debugging and monitoring.
+
+These modules are frequently used together with platform in real-world automation and DevOps projects.
+
+###############################################
+
+the shutil (Shell Utilities) module is one of the most useful built-in Python modules.
+
+It provides high-level file and directory operations, making it easier than using the os module alone.
+
+The shutil module is commonly used to:
+
+Copy files
+Copy directories
+Move files and folders
+Rename files
+Delete directories
+Create ZIP archives
+Extract ZIP archives
+Get disk usage information
+Automate backup tasks
+
+No installation is required.
+
+import shutil
+Why Use shutil?
+
+Suppose you want to:
+
+Copy a file from one folder to another.
+Move log files to an archive directory.
+Back up a project folder.
+Compress files into a ZIP archive.
+
+Without shutil, you'd have to write much more code using lower-level modules.
+
+Directory Structure
+Project/
+│
+├── data/
+│   ├── employees.csv
+│   ├── config.json
+│
+├── backup/
+│
+└── script.py
+
+We'll use these examples throughout.
+
+1. Copy a File (copy())
+import shutil
+
+shutil.copy(
+    "data/employees.csv",
+    "backup/employees.csv"
+)
+
+This copies:
+
+employees.csv
+
+to
+
+backup/employees.csv
+
+Important: copy() copies the file content and file permissions, but not all metadata (such as creation time on some systems).
+
+2. Copy File with Metadata (copy2())
+import shutil
+
+shutil.copy2(
+    "data/employees.csv",
+    "backup/employees.csv"
+)
+
+copy2() preserves more metadata (timestamps and permission information where supported).
+
+Use this for backups.
+
+3. Copy Entire Folder (copytree())
+
+Suppose:
+
+data/
+
+employees.csv
+config.json
+report.xlsx
+
+Python
+
+import shutil
+
+shutil.copytree(
+    "data",
+    "backup/data_backup"
+)
+
+Result
+
+backup/
+
+data_backup/
+    employees.csv
+    config.json
+    report.xlsx
+4. Move File (move())
+import shutil
+
+shutil.move(
+    "data/report.txt",
+    "backup/report.txt"
+)
+
+The file is removed from the original location and placed in the destination.
+
+You can also rename while moving:
+
+import shutil
+
+shutil.move(
+    "data/report.txt",
+    "backup/final_report.txt"
+)
+5. Rename a File
+
+Although os.rename() is commonly used, shutil.move() can also rename files.
+
+import shutil
+
+shutil.move(
+    "employees.csv",
+    "employee_details.csv"
+)
+6. Delete an Entire Folder (rmtree())
+
+Suppose:
+
+backup/
+
+old_logs/
+
+Python
+
+import shutil
+
+shutil.rmtree("backup/old_logs")
+
+Everything inside the folder is permanently deleted.
+
+⚠️ Be careful: rmtree() cannot be undone.
+
+7. Create ZIP Archive (make_archive())
+
+Suppose you want to zip an entire project.
+
+import shutil
+
+shutil.make_archive(
+    "project_backup",
+    "zip",
+    "Project"
+)
+
+Result
+
+project_backup.zip
+8. Extract ZIP Archive (unpack_archive())
+import shutil
+
+shutil.unpack_archive(
+    "project_backup.zip",
+    "restore"
+)
+
+Result
+
+restore/
+
+employees.csv
+config.json
+9. Check Disk Usage (disk_usage())
+import shutil
+
+total, used, free = shutil.disk_usage("/")
+
+print("Total:", total)
+print("Used :", used)
+print("Free :", free)
+
+Example Output
+
+Total : 512110190592
+Used  : 211345899520
+Free  : 300764291072
+
+Convert to GB
+
+import shutil
+
+total, used, free = shutil.disk_usage("/")
+
+print("Total:", round(total / (1024**3), 2), "GB")
+print("Free :", round(free / (1024**3), 2), "GB")
+
+Output
+
+Total: 476.94 GB
+Free : 280.15 GB
+10. Ignore Certain Files While Copying
+
+Suppose you don't want to copy log files.
+
+import shutil
+
+shutil.copytree(
+    "Project",
+    "Backup",
+    ignore=shutil.ignore_patterns("*.log")
+)
+
+All .log files are skipped.
+
+Real-Time Example 1: Backup Script
+import shutil
+from datetime import datetime
+
+backup_name = "Backup_" + datetime.now().strftime("%Y%m%d")
+
+shutil.copytree(
+    "Project",
+    backup_name
+)
+
+print("Backup Created")
+
+Output
+
+Backup_20260720
+Real-Time Example 2: Archive Old Logs
+import shutil
+
+shutil.move(
+    "logs/app.log",
+    "archive/app.log"
+)
+
+Useful in production log rotation.
+
+Real-Time Example 3: Deployment
+import shutil
+
+shutil.copytree(
+    "NewVersion",
+    "Production",
+    dirs_exist_ok=True
+)
+
+print("Deployment Completed")
+
+dirs_exist_ok=True (Python 3.8+) allows copying into an existing destination directory.
+
+Real-Time Example 4: Daily Backup
+import shutil
+
+shutil.make_archive(
+    "daily_backup",
+    "zip",
+    "Production"
+)
+
+print("Backup Completed")
+
+Output
+
+daily_backup.zip
+Real-Time Example 5: Clean Temporary Files
+import shutil
+
+shutil.rmtree("temp")
+
+print("Temporary Folder Deleted")
+shutil vs os
+Task	shutil	os
+Copy File	✅	❌
+Copy Folder	✅	❌
+Move File	✅	Limited
+Rename File	✅	✅
+Delete Folder	✅	❌ (os.rmdir() only deletes empty folders)
+ZIP Files	✅	❌
+Disk Usage	✅	❌
+Common Functions
+Function	Purpose
+copy()	Copy a file
+copy2()	Copy a file with metadata
+copytree()	Copy an entire directory
+move()	Move or rename files/directories
+rmtree()	Delete a directory tree
+make_archive()	Create ZIP/TAR archives
+unpack_archive()	Extract archives
+disk_usage()	Get disk space information
+ignore_patterns()	Exclude files while copying
+Common Interview Questions
+What is the difference between copy() and copy2()?
+What is the difference between copy() and copytree()?
+How do you move a file in Python?
+How do you delete a non-empty directory?
+How do you create a ZIP archive programmatically?
+How do you extract a ZIP archive?
+What is dirs_exist_ok=True used for in copytree()?
+How can you ignore certain file types while copying a directory?
+Best Practices
+Use copy2() instead of copy() when backups should preserve metadata.
+Check whether the destination exists before copying if you need custom overwrite behavior.
+Wrap file operations in try...except to handle errors such as missing files or permission issues.
+
+Example:
+
+import shutil
+
+try:
+    shutil.copy2("data/report.csv", "backup/report.csv")
+    print("Backup successful")
+except FileNotFoundError:
+    print("Source file not found")
+except PermissionError:
+    print("Permission denied")
+Use rmtree() carefully, as it permanently deletes files and folders.
+Use pathlib.Path together with shutil for cleaner, cross-platform code.
+Enterprise Use Cases
+
+As a Python developer or DevOps engineer, you'll frequently use shutil for:
+
+Automated backups of application data
+Deployment pipelines that copy build artifacts
+Log rotation and archival
+Creating ZIP packages for releases
+Cleaning temporary directories
+Migrating files between environments
+Disaster recovery scripts
+Mini Project: Automated Project Backup
+from pathlib import Path
+import shutil
+from datetime import datetime
+
+source = Path("Project")
+backup_name = f"Project_Backup_{datetime.now():%Y%m%d_%H%M%S}"
+
+# Create ZIP archive
+archive_path = shutil.make_archive(
+    backup_name,
+    "zip",
+    root_dir=source
+)
+
+print(f"Backup created: {archive_path}")
+
+This script creates a timestamped ZIP backup of the Project directory—an excellent example of a real-world automation task.
+
+Recommended Next Modules
+
+To build professional automation scripts, learn these modules next:
+
+os – Environment variables, processes, file operations.
+pathlib – Modern path handling (recommended over manual path strings).
+subprocess – Execute Windows/Linux commands from Python.
+logging – Production-grade logging and debugging.
+glob – Find files using wildcard patterns (*.log, *.csv).
+zipfile – Advanced control over ZIP archives when shutil.make_archive() isn't sufficient.
+
+Together, these modules form the foundation of enterprise automation, DevOps tooling, and system administration scripts in Python.
+
+
+#################################################
+
